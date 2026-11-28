@@ -31,6 +31,7 @@
         <button class="btn btn-lg btn-primary" type="submit">Se connecter</button>
     </form>
 
+    <p><a href="{{ path('app_forgot_password_request') }}">Mot de passe oublié ?</a></p>
     <p>Pas encore de compte ? <a href="{{ path('app_register') }}">S'inscrire</a></p>
 <p><a href="{{ path('app_verify_resend') }}">Renvoyer l'email de confirmation</a></p>
     {% endblock %}
