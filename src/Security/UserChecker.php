@@ -10,17 +10,21 @@ use Symfony\Component\Security\Core\User\UserInterface;
 class UserChecker implements UserCheckerInterface
 {
     public function checkPreAuth(UserInterface $user): void
-{
-    if (!$user instanceof User) {
-        return;
+    {
+        if (!$user instanceof User) {
+            return;
+        }
+
+        if (!$user->isActive()) {
+            throw new CustomUserMessageAccountStatusException('Votre compte est désactivé. Contactez l\'administrateur.');
+        }
+
+        if (!$user->isVerified()) {
+            throw new CustomUserMessageAccountStatusException('Veuillez confirmer votre email avant de vous connecter.');
+        }
     }
 
-    if (!$user->isActive()) {
-        throw new CustomUserMessageAccountStatusException('Votre compte est désactivé. Contactez l\'administrateur.');
+    public function checkPostAuth(UserInterface $user): void
+    {
     }
-
-    if (!$user->isVerified()) {
-        throw new CustomUserMessageAccountStatusException('Veuillez confirmer votre email avant de vous connecter.');
-    }
-}
 }
