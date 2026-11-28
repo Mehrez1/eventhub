@@ -44,7 +44,62 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
 
     return $qb;
 }
+public function countAll(): int
+{
+    return (int) $this->createQueryBuilder('u')
+        ->select('COUNT(u.id)')
+        ->getQuery()
+        ->getSingleScalarResult();
+}
 
+public function countByActive(bool $active): int
+{
+    return (int) $this->createQueryBuilder('u')
+        ->select('COUNT(u.id)')
+        ->where('u.isActive = :active')
+        ->setParameter('active', $active)
+        ->getQuery()
+        ->getSingleScalarResult();
+}
+
+public function countSince(\DateTimeImmutable $since): int
+{
+    return (int) $this->createQueryBuilder('u')
+        ->select('COUNT(u.id)')
+        ->where('u.createdAt >= :since')
+        ->setParameter('since', $since)
+        ->getQuery()
+        ->getSingleScalarResult();
+}
+
+/**
+ * @return array<string,int> ex. ['2026-01' => 4, '2026-02' => 7, ...] sur 12 mois
+ */
+public function registrationsPerMonth(): array
+{
+    $start = (new \DateTimeImmutable('first day of this month midnight'))->modify('-11 months');
+
+    $counts = [];
+    for ($i = 0; $i < 12; $i++) {
+        $counts[$start->modify("+$i months")->format('Y-m')] = 0;
+    }
+
+    $rows = $this->createQueryBuilder('u')
+        ->select('u.createdAt')
+        ->where('u.createdAt >= :start')
+        ->setParameter('start', $start)
+        ->getQuery()
+        ->getArrayResult();
+
+    foreach ($rows as $row) {
+        $key = $row['createdAt']->format('Y-m');
+        if (isset($counts[$key])) {
+            $counts[$key]++;
+        }
+    }
+
+    return $counts;
+}
     //    /**
     //     * @return User[] Returns an array of User objects
     //     */

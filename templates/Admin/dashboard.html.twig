@@ -1,9 +1,61 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}Dashboard admin{% endblock %}
-<a href="{{ path('admin_user_index') }}">Gérer les clients</a><br>
+
 {% block body %}
     <h1>Dashboard administrateur</h1>
-    <p>Les statistiques arriveront ici.</p>
-    <a href="{{ path('app_logout') }}">Déconnexion</a>
+
+    <ul>
+        <li>Clients inscrits : <strong>{{ totalUsers }}</strong></li>
+        <li>Comptes actifs : <strong>{{ activeUsers }}</strong></li>
+        <li>Comptes désactivés : <strong>{{ inactiveUsers }}</strong></li>
+        <li>Nouveaux ce mois-ci : <strong>{{ newThisMonth }}</strong></li>
+    </ul>
+
+    <h2>Inscriptions par mois</h2>
+    <div style="max-width: 700px">
+        <canvas id="registrationsChart"
+                data-labels="{{ monthLabels|json_encode }}"
+                data-values="{{ monthValues|json_encode }}"></canvas>
+    </div>
+
+    <h2>Comptes actifs et désactivés</h2>
+    <div style="max-width: 300px">
+        <canvas id="statusChart"
+                data-values="{{ [activeUsers, inactiveUsers]|json_encode }}"></canvas>
+    </div>
+
+    <p>
+        <a href="{{ path('admin_user_index') }}">Gérer les clients</a><br>
+        <a href="{{ path('app_logout') }}">Déconnexion</a>
+    </p>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        const reg = document.getElementById('registrationsChart');
+        new Chart(reg, {
+            type: 'bar',
+            data: {
+                labels: JSON.parse(reg.dataset.labels),
+                datasets: [{
+                    label: 'Nouveaux inscrits',
+                    data: JSON.parse(reg.dataset.values),
+                    backgroundColor: '#4f6df5'
+                }]
+            },
+            options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+
+        const status = document.getElementById('statusChart');
+        new Chart(status, {
+            type: 'doughnut',
+            data: {
+                labels: ['Actifs', 'Désactivés'],
+                datasets: [{
+                    data: JSON.parse(status.dataset.values),
+                    backgroundColor: ['#2e9e5b', '#d64545']
+                }]
+            }
+        });
+    </script>
 {% endblock %}
