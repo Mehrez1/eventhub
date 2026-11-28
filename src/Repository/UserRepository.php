@@ -8,7 +8,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
-
+use Doctrine\ORM\QueryBuilder;
 /**
  * @extends ServiceEntityRepository<User>
  */
@@ -32,6 +32,18 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $this->getEntityManager()->persist($user);
         $this->getEntityManager()->flush();
     }
+    public function searchQuery(?string $q): QueryBuilder
+{
+    $qb = $this->createQueryBuilder('u')
+        ->orderBy('u.createdAt', 'DESC');
+
+    if ($q !== null && $q !== '') {
+        $qb->andWhere('u.email LIKE :q OR u.firstName LIKE :q OR u.lastName LIKE :q OR u.phone LIKE :q')
+            ->setParameter('q', '%' . addcslashes($q, '%_') . '%');
+    }
+
+    return $qb;
+}
 
     //    /**
     //     * @return User[] Returns an array of User objects
