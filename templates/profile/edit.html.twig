@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier mon profil{% endblock %}
+
+{% block body %}
+    <h1>Modifier mon profil</h1>
+
+    {{ form_start(profileForm) }}
+        {{ form_row(profileForm.firstName) }}
+        {{ form_row(profileForm.lastName) }}
+        {{ form_row(profileForm.phone) }}
+        <button type="submit">Enregistrer</button>
+    {{ form_end(profileForm) }}
+
+    <a href="{{ path('app_profile') }}">Annuler</a>
+{% endblock %}

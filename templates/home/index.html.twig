@@ -6,6 +6,7 @@
     <h1>EventHub</h1>
 
     {% if app.user %}
+    <a href="{{ path('app_profile') }}">Mon profil</a>
         <p>Bonjour {{ app.user.firstName }} !</p>
         {% if is_granted('ROLE_ADMIN') %}
             <a href="{{ path('admin_dashboard') }}">Dashboard admin</a>
