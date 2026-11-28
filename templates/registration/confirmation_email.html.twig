@@ -1,0 +1,9 @@
+<h1>Bienvenue sur EventHub !</h1>
+
+<p>Cliquez sur le lien ci-dessous pour confirmer votre adresse email :</p>
+
+<p><a href="{{ signedUrl }}">Confirmer mon email</a></p>
+
+<p>Ce lien expire dans {{ expiresAtMessageKey|trans(expiresAtMessageData, 'VerifyEmailBundle') }}.</p>
+
+<p>Si vous n'êtes pas à l'origine de cette inscription, ignorez cet email.</p>

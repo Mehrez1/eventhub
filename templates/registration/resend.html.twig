@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Renvoyer l'email de confirmation{% endblock %}
+
+{% block body %}
+    <h1>Renvoyer l'email de confirmation</h1>
+
+    <form method="post">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required autofocus>
+        <input type="hidden" name="_token" value="{{ csrf_token('resend_verification') }}">
+        <button type="submit">Envoyer</button>
+    </form>
+
+    <a href="{{ path('app_login') }}">Retour à la connexion</a>
+{% endblock %}
