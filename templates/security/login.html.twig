@@ -5,8 +5,10 @@
 {% block body %}
     <h1 class="h3 mb-3 font-weight-normal">Connexion</h1>
 
-    {% for message in app.flashes('success') %}
-        <div class="alert alert-success">{{ message }}</div>
+    {% for type in ['success', 'danger'] %}
+        {% for message in app.flashes(type) %}
+          <div class="alert alert-{{ type }}">{{ message }}</div>
+        {% endfor %}
     {% endfor %}
 
     {% if error %}
