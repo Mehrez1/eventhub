@@ -1,0 +1,113 @@
+EventHub
+
+Plateforme web de découverte et de réservation d'événements (concerts, conférences, ateliers, soirées…), développée avec Symfony 6.4 dans le cadre de la matière Développement des applications sécurisées.
+
+L'application comporte deux parties :
+
+Partie client : inscription, connexion, catalogue d'événements, réservation, historique des réservations.
+Partie admin (/admin, rôle ROLE_ADMIN) : gestion du catalogue, des réservations, des clients et statistiques.
+Équipe
+Membre	Responsabilités	Entités
+Membre 1 – Mehrez Maiz	Sécurité et utilisateurs, gestion des clients (admin), dashboard statistiques	User
+Membre 2 – Dhia Barsaoui compléter	Catalogue : CRUD admin, pages client, recherche et filtres, uploads	Category, Venue, Event
+Membre 3 – Ahmed Dali compléter	Réservations, codes promo, paiement simulé, « Mes réservations »	TicketType, Reservation, Payment, PromoCode
+Membre 4 – Achref Saidani compléter	Templates, page d'accueil, intervenants et avis, responsive, déploiement	Speaker, Review
+Technologies
+PHP 8.1+ et Symfony 6.4 (LTS), Doctrine ORM, Twig
+MySQL 8 / MariaDB
+Bootstrap 5 (client) et template admin (à confirmer)
+Chart.js pour les statistiques
+Bundles : symfonycasts/verify-email-bundle, symfonycasts/reset-password-bundle, symfony/rate-limiter, doctrine/doctrine-fixtures-bundle, fakerphp/faker, knplabs/knp-paginator-bundle, vich/uploader-bundle (selon l'avancement)
+Git / GitHub
+Prérequis
+PHP 8.1 ou plus, avec les extensions intl, pdo_mysql, mbstring, openssl, curl, fileinfo, gd, zip
+Composer
+Symfony CLI
+MySQL ou MariaDB (Laragon ou XAMPP en local)
+Git
+Installation
+bash
+git clone https://github.com/Mehrez1/eventhub.git
+cd eventhub
+git checkout develop
+composer install
+
+Créez le fichier .env.local à la racine (il n'est jamais commité) :
+
+dotenv
+DATABASE_URL="mysql://root:@127.0.0.1:3306/eventhub?serverVersion=8.0&charset=utf8mb4"
+MAILER_DSN=smtp://127.0.0.1:1025
+Avec MariaDB, remplacez serverVersion=8.0 par serverVersion=mariadb-10.11.0 (adaptez le numéro).
+MAILER_DSN=smtp://127.0.0.1:1025 envoie les emails vers Mailpit (http://127.0.0.1:8025). Sans Mailpit, utilisez MAILER_DSN=null://null : aucun email n'est envoyé, mais vous pouvez lire chaque email dans le profiler Symfony (panneau E-mails).
+
+Puis :
+
+bash
+php bin/console doctrine:database:create
+php bin/console doctrine:migrations:migrate
+php bin/console doctrine:fixtures:load
+symfony server:start
+
+L'application est disponible sur http://127.0.0.1:8000.
+
+doctrine:fixtures:load vide la base avant de charger les données de démonstration. À utiliser uniquement en développement. Pour ajouter des données sans effacer l'existant : php bin/console doctrine:fixtures:load --append.
+
+Comptes de test (développement uniquement)
+Rôle	Email	Mot de passe
+Administrateur	admin@eventhub.com	Admin1234
+Client	client@eventhub.com	Client1234
+
+Les fixtures créent aussi 25 clients fictifs (mot de passe Client1234). Ces identifiants ne doivent jamais être utilisés en production.
+
+Si un compte créé avant l'ajout de la vérification d'email est bloqué à la connexion :
+
+sql
+UPDATE user SET is_verified = 1;
+Fonctionnalités
+Partie client
+Inscription avec règles de mot de passe (8 caractères minimum, minuscule, majuscule, chiffre) et vérification de l'email par lien signé
+Connexion, déconnexion, mot de passe oublié
+Profil : modification des informations, changement de mot de passe (ancien mot de passe exigé)
+Catalogue d'événements, recherche et filtres, réservation, « Mes réservations » (en cours, Membres 2 et 3)
+Partie admin
+Gestion des clients : liste paginée, recherche, détail, activation / désactivation, suppression
+Dashboard : nombre de clients, comptes actifs et désactivés, nouveaux inscrits, inscriptions par mois (Chart.js)
+Gestion du catalogue, des réservations et statistiques complètes (en cours)
+Sécurité
+Menace	Mesure
+XSS	Échappement automatique de Twig (aucun |raw sur du contenu utilisateur), validation des entrées, en-tête Content-Security-Policy
+Injection SQL	Doctrine ORM et requêtes paramétrées (setParameter()), aucune concaténation de variables dans une requête
+CSRF	Tokens CSRF sur tous les formulaires et sur chaque action de modification ou de suppression (POST)
+Force brute	login_throttling : 5 tentatives par minute
+Mots de passe	Hash automatique de Symfony (auto), règles de complexité, vérification des fuites connues (NotCompromisedPassword)
+Autorisation	access_control, #[IsGranted], hiérarchie de rôles, aucune modification de profil par identifiant dans l'URL (pas d'IDOR)
+Comptes	Comptes désactivés ou non confirmés refusés à la connexion (UserChecker)
+Énumération de comptes	« Mot de passe oublié » et « Renvoyer l'email » répondent de la même façon pour un compte existant ou non
+Session	Cookie HttpOnly, SameSite=Lax, Secure en HTTPS, expiration après 30 minutes d'inactivité
+En-têtes HTTP	Content-Security-Policy, X-Frame-Options: DENY, X-Content-Type-Options: nosniff, Referrer-Policy, Permissions-Policy, Strict-Transport-Security (en HTTPS)
+
+La CSP autorise actuellement 'unsafe-inline' pour les scripts (importmap Symfony et Chart.js). La protection principale contre la XSS reste l'échappement de Twig.
+
+Workflow Git
+main : version stable
+develop : branche d'intégration du groupe
+feature/... : une branche par fonctionnalité, créée depuis develop
+Chaque membre commite avec son propre compte, avec des messages clairs (feat:, fix:, refactor:)
+Une seule personne à la fois pousse une migration ; toujours faire git pull origin develop avant d'en créer une
+Structure du projet
+src/
+  Controller/         contrôleurs client
+  Controller/Admin/   contrôleurs de l'administration
+  Entity/             entités Doctrine
+  Form/               formulaires
+  Repository/         requêtes Doctrine
+  Security/           UserChecker, EmailVerifier
+  EventSubscriber/    en-têtes de sécurité, expiration d'inactivité
+  DataFixtures/       données de démonstration
+templates/            vues Twig
+migrations/           migrations de la base de données
+Déploiement
+
+À compléter par le Membre 4 : hébergeur, variables d'environnement (APP_ENV=prod, APP_DEBUG=0, APP_SECRET, DATABASE_URL, MAILER_DSN), commandes de mise en ligne, URL de production.
+
+Points de sécurité à respecter en production : HTTPS, expose_php = Off, display_errors = Off, secrets hors du dépôt.
