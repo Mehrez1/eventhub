@@ -1,0 +1,199 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails de la catégorie{% endblock %}
+
+{% block body %}
+
+<style>
+    .category-show-page {
+        min-height: 100vh;
+        background: #f7f7fc;
+        padding: 45px 20px;
+        font-family: Arial, sans-serif;
+    }
+
+    .category-show-page .show-container {
+        max-width: 800px;
+        margin: auto;
+    }
+
+    .category-show-page .page-title {
+        color: #252747;
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .category-show-page .page-subtitle {
+        color: #777b91;
+        margin-bottom: 30px;
+    }
+
+    .category-show-page .show-card {
+        background: white;
+        border: 1px solid #ededf4;
+        border-radius: 17px;
+        padding: 32px;
+        box-shadow: 0 5px 22px rgba(35, 35, 80, .06);
+    }
+
+    .category-show-page .category-id {
+        color: #85889b;
+        font-size: 13px;
+        margin-bottom: 12px;
+    }
+
+    .category-show-page .category-name {
+        color: #252747;
+        font-size: 28px;
+        font-weight: 800;
+        margin-bottom: 25px;
+    }
+
+    .category-show-page .info-item {
+        background: #f8f8fd;
+        border: 1px solid #ededf4;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 16px;
+    }
+
+    .category-show-page .info-label {
+        display: block;
+        color: #85889b;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+
+    .category-show-page .info-value {
+        color: #30334f;
+        font-size: 15px;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .category-show-page .icon-value {
+        display: inline-block;
+        background: #eeeaff;
+        color: #6558c9;
+        padding: 9px 16px;
+        border-radius: 9px;
+        font-weight: 700;
+    }
+
+    .category-show-page .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-top: 28px;
+    }
+
+    .category-show-page .btn {
+        display: inline-block;
+        padding: 11px 20px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+    }
+
+    .category-show-page .btn-back {
+        background: #eeeef6;
+        color: #454862;
+    }
+
+    .category-show-page .btn-edit {
+        background: #6558c9;
+        color: white;
+    }
+
+    .category-show-page .btn-back:hover {
+        background: #e1e1ed;
+    }
+
+    .category-show-page .btn-edit:hover {
+        background: #5145ad;
+    }
+
+    .category-show-page .delete-section {
+        display: inline-flex;
+    }
+
+    @media (max-width: 600px) {
+        .category-show-page {
+            padding: 25px 12px;
+        }
+
+        .category-show-page .show-card {
+            padding: 20px;
+        }
+
+        .category-show-page .page-title {
+            font-size: 26px;
+        }
+
+        .category-show-page .category-name {
+            font-size: 23px;
+        }
+    }
+</style>
+
+<div class="category-show-page">
+    <div class="show-container">
+
+        <h1 class="page-title">Détails de la catégorie</h1>
+
+        <p class="page-subtitle">
+            Consultez les informations de cette catégorie.
+        </p>
+
+        <div class="show-card">
+
+            <div class="category-id">
+                Catégorie #{{ category.id }}
+            </div>
+
+            <h2 class="category-name">
+                {{ category.name }}
+            </h2>
+
+            <div class="info-item">
+                <span class="info-label">Description</span>
+                <div class="info-value">
+                    {{ category.description ?: 'Aucune description disponible.' }}
+                </div>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Icône</span>
+                <span class="icon-value">
+                    {{ category.icon }}
+                </span>
+            </div>
+
+            <div class="actions">
+
+                <a href="{{ path('app_category_index') }}" class="btn btn-back">
+                    ← Retour à la liste
+                </a>
+
+                <a href="{{ path('app_category_edit', {'id': category.id}) }}"
+                   class="btn btn-edit">
+                    Modifier
+                </a>
+
+                <div class="delete-section">
+                    {{ include('category/_delete_form.html.twig') }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

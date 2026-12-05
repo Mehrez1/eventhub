@@ -1,0 +1,277 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des lieux{% endblock %}
+
+{% block body %}
+
+<style>
+    .venue-page {
+        min-height: 100vh;
+        background: #f7f7fc;
+        padding: 45px 20px;
+        font-family: Arial, sans-serif;
+    }
+
+    .venue-page .container {
+        max-width: 1200px;
+        margin: auto;
+    }
+
+    .venue-page .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .venue-page .page-title {
+        color: #252747;
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .venue-page .page-subtitle {
+        color: #777b91;
+        margin: 0;
+    }
+
+    .venue-page .btn-create {
+        display: inline-block;
+        background: #6558c9;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .venue-page .btn-create:hover {
+        background: #5145ad;
+    }
+
+    .venue-page .table-card {
+        background: white;
+        border: 1px solid #ededf4;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 22px rgba(35, 35, 80, .06);
+    }
+
+    .venue-page .table-wrapper {
+        overflow-x: auto;
+    }
+
+    .venue-page table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 950px;
+    }
+
+    .venue-page thead {
+        background: #f3f2fb;
+    }
+
+    .venue-page th {
+        color: #555873;
+        font-size: 13px;
+        font-weight: 700;
+        text-align: left;
+        padding: 17px 15px;
+    }
+
+    .venue-page td {
+        padding: 15px;
+        color: #555873;
+        border-top: 1px solid #ededf4;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    .venue-page tbody tr:hover {
+        background: #fafaff;
+    }
+
+    .venue-page .venue-name {
+        color: #30334f;
+        font-weight: 700;
+    }
+
+    .venue-page .capacity {
+        display: inline-block;
+        background: #eeeaff;
+        color: #6558c9;
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+    .venue-page .venue-image {
+        width: 65px;
+        height: 50px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid #ededf4;
+    }
+
+    .venue-page .no-image {
+        color: #999;
+        font-size: 12px;
+    }
+
+    .venue-page .actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .venue-page .btn-action {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .venue-page .btn-show {
+        background: #eeeaff;
+        color: #6558c9;
+    }
+
+    .venue-page .btn-edit {
+        background: #e8f1ff;
+        color: #3474c5;
+    }
+
+    .venue-page .btn-show:hover {
+        background: #ded9ff;
+    }
+
+    .venue-page .btn-edit:hover {
+        background: #d6e7ff;
+    }
+
+    .venue-page .empty-state {
+        text-align: center;
+        padding: 45px 20px;
+        color: #85889b;
+    }
+
+    @media (max-width: 600px) {
+        .venue-page {
+            padding: 25px 12px;
+        }
+
+        .venue-page .page-title {
+            font-size: 26px;
+        }
+
+        .venue-page .page-header {
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="venue-page">
+    <div class="container">
+
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Gestion des lieux</h1>
+                <p class="page-subtitle">
+                    Consultez et gérez les lieux de vos événements.
+                </p>
+            </div>
+
+            <a href="{{ path('app_venue_new') }}" class="btn-create">
+                + Ajouter un lieu
+            </a>
+        </div>
+
+        <div class="table-card">
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom</th>
+                            <th>Adresse</th>
+                            <th>Capacité</th>
+                            <th>Description</th>
+                            <th>Ville</th>
+                            <th>Image</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for venue in venues %}
+                        <tr>
+                            <td>{{ venue.id }}</td>
+
+                            <td class="venue-name">
+                                {{ venue.name }}
+                            </td>
+
+                            <td>{{ venue.address }}</td>
+
+                            <td>
+                                <span class="capacity">
+                                    {{ venue.capacity }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ venue.description ?: 'Aucune description' }}
+                            </td>
+
+                            <td>{{ venue.city }}</td>
+
+                            <td>
+                                {% if venue.image %}
+                                    <img
+                                        src="{{ asset('uploads/venues/' ~ venue.image) }}"
+                                        alt="{{ venue.name }}"
+                                        class="venue-image"
+                                    >
+                                {% else %}
+                                    <span class="no-image">Aucune image</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="actions">
+                                    <a href="{{ path('app_venue_show', {'id': venue.id}) }}"
+                                       class="btn-action btn-show">
+                                        Afficher
+                                    </a>
+
+                                    <a href="{{ path('app_venue_edit', {'id': venue.id}) }}"
+                                       class="btn-action btn-edit">
+                                        Modifier
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="8" class="empty-state">
+                                Aucun lieu trouvé.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

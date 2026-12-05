@@ -1,0 +1,167 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier un lieu{% endblock %}
+
+{% block body %}
+
+<style>
+    .venue-edit-page {
+        min-height: 100vh;
+        background: #f7f7fc;
+        padding: 45px 20px;
+        font-family: Arial, sans-serif;
+    }
+
+    .venue-edit-page .form-container {
+        max-width: 850px;
+        margin: auto;
+    }
+
+    .venue-edit-page .page-title {
+        color: #252747;
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .venue-edit-page .page-subtitle {
+        color: #777b91;
+        margin-bottom: 30px;
+    }
+
+    .venue-edit-page .form-card {
+        background: white;
+        border: 1px solid #ededf4;
+        border-radius: 17px;
+        padding: 32px;
+        box-shadow: 0 5px 22px rgba(35, 35, 80, .06);
+    }
+
+    .venue-edit-page label {
+        display: block;
+        color: #30334f;
+        font-weight: 600;
+        margin-bottom: 9px;
+    }
+
+    .venue-edit-page input:not([type="checkbox"]):not([type="radio"]),
+    .venue-edit-page select,
+    .venue-edit-page textarea {
+        width: 100%;
+        padding: 11px 13px;
+        border: 1px solid #e2e3ee;
+        border-radius: 9px;
+        background: white;
+        color: #30334f;
+        margin-bottom: 17px;
+        font-size: 14px;
+    }
+
+    .venue-edit-page input:focus,
+    .venue-edit-page select:focus,
+    .venue-edit-page textarea:focus {
+        outline: none;
+        border-color: #7668d8;
+        box-shadow: 0 0 0 3px rgba(118, 104, 216, .12);
+    }
+
+    .venue-edit-page textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .venue-edit-page input[type="file"] {
+        padding: 10px;
+        background: #f8f8fd;
+    }
+
+    .venue-edit-page .btn {
+        display: inline-block;
+        background: #6558c9;
+        color: white;
+        border: none;
+        border-radius: 9px;
+        padding: 12px 22px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .venue-edit-page .btn:hover {
+        background: #5145ad;
+    }
+
+    .venue-edit-page .back-link {
+        display: inline-block;
+        color: #6558c9;
+        text-decoration: none;
+        font-weight: 600;
+        margin-top: 23px;
+    }
+
+    .venue-edit-page .back-link:hover {
+        color: #5145ad;
+    }
+
+    .venue-edit-page .delete-section {
+        border-top: 1px solid #ededf4;
+        margin-top: 30px;
+        padding-top: 22px;
+    }
+
+    .venue-edit-page .delete-section button {
+        background: #dc3545;
+        color: white;
+        border: none;
+        border-radius: 9px;
+        padding: 11px 20px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .venue-edit-page .delete-section button:hover {
+        background: #bb2d3b;
+    }
+
+    @media (max-width: 600px) {
+        .venue-edit-page {
+            padding: 25px 12px;
+        }
+
+        .venue-edit-page .form-card {
+            padding: 20px;
+        }
+
+        .venue-edit-page .page-title {
+            font-size: 26px;
+        }
+    }
+</style>
+
+<div class="venue-edit-page">
+    <div class="form-container">
+
+        <h1 class="page-title">Modifier un lieu</h1>
+
+        <p class="page-subtitle">
+            Modifiez les informations de ce lieu.
+        </p>
+
+        <div class="form-card">
+
+            {{ include('venue/_form.html.twig', {'button_label': 'Update'}) }}
+
+            <a href="{{ path('app_venue_index') }}" class="back-link">
+                ← Retour à la liste des lieux
+            </a>
+
+            <div class="delete-section">
+                {{ include('venue/_delete_form.html.twig') }}
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
