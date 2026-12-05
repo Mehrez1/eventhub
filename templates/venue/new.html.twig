@@ -1,0 +1,143 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Ajouter un lieu{% endblock %}
+
+{% block body %}
+
+<style>
+    .venue-form-page {
+        min-height: 100vh;
+        background: #f7f7fc;
+        padding: 45px 20px;
+        font-family: Arial, sans-serif;
+    }
+
+    .venue-form-page .form-container {
+        max-width: 850px;
+        margin: auto;
+    }
+
+    .venue-form-page .page-title {
+        color: #252747;
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .venue-form-page .page-subtitle {
+        color: #777b91;
+        margin-bottom: 30px;
+    }
+
+    .venue-form-page .form-card {
+        background: white;
+        border: 1px solid #ededf4;
+        border-radius: 17px;
+        padding: 32px;
+        box-shadow: 0 5px 22px rgba(35, 35, 80, .06);
+    }
+
+    .venue-form-page label {
+        display: block;
+        color: #30334f;
+        font-weight: 600;
+        margin-bottom: 9px;
+    }
+
+    .venue-form-page input:not([type="checkbox"]):not([type="radio"]),
+    .venue-form-page select,
+    .venue-form-page textarea {
+        width: 100%;
+        padding: 11px 13px;
+        border: 1px solid #e2e3ee;
+        border-radius: 9px;
+        background: white;
+        color: #30334f;
+        margin-bottom: 17px;
+        font-size: 14px;
+    }
+
+    .venue-form-page input:focus,
+    .venue-form-page select:focus,
+    .venue-form-page textarea:focus {
+        outline: none;
+        border-color: #7668d8;
+        box-shadow: 0 0 0 3px rgba(118, 104, 216, .12);
+    }
+
+    .venue-form-page textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .venue-form-page input[type="file"] {
+        padding: 10px;
+        background: #f8f8fd;
+    }
+
+    .venue-form-page .btn {
+        display: inline-block;
+        background: #6558c9;
+        color: white;
+        border: none;
+        border-radius: 9px;
+        padding: 12px 22px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .venue-form-page .btn:hover {
+        background: #5145ad;
+    }
+
+    .venue-form-page .back-link {
+        display: inline-block;
+        color: #6558c9;
+        text-decoration: none;
+        font-weight: 600;
+        margin-top: 23px;
+    }
+
+    .venue-form-page .back-link:hover {
+        color: #5145ad;
+    }
+
+    @media (max-width: 600px) {
+        .venue-form-page {
+            padding: 25px 12px;
+        }
+
+        .venue-form-page .form-card {
+            padding: 20px;
+        }
+
+        .venue-form-page .page-title {
+            font-size: 26px;
+        }
+    }
+</style>
+
+<div class="venue-form-page">
+    <div class="form-container">
+
+        <h1 class="page-title">Ajouter un lieu</h1>
+
+        <p class="page-subtitle">
+            Remplissez les informations pour ajouter un nouveau lieu.
+        </p>
+
+        <div class="form-card">
+
+            {{ include('venue/_form.html.twig') }}
+
+            <a href="{{ path('app_venue_index') }}" class="back-link">
+                ← Retour à la liste des lieux
+            </a>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

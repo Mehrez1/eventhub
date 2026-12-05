@@ -1,0 +1,505 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Catalogue des événements{% endblock %}
+
+{% block body %}
+
+<style>
+    .catalogue-page,
+    .catalogue-page * {
+        box-sizing: border-box;
+    }
+
+    .catalogue-page {
+        background: #f7f7fc;
+        min-height: 100vh;
+        padding: 45px 20px;
+        font-family: Arial, sans-serif;
+    }
+
+    .catalogue-container {
+        max-width: 1200px;
+        margin: auto;
+    }
+
+    .page-heading {
+        color: #252747;
+        font-size: 36px;
+        font-weight: 800;
+        margin: 0 0 12px;
+    }
+
+    .page-subtitle {
+        color: #777b91;
+        margin-bottom: 35px;
+        font-size: 15px;
+    }
+
+    /* FILTERS */
+
+    .filter-panel {
+        background: white;
+        border: 1px solid #ececf5;
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 35px;
+        box-shadow: 0 5px 22px rgba(35, 35, 80, .05);
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: 2fr 1.4fr 1.4fr auto;
+        gap: 16px;
+        align-items: end;
+    }
+
+    .filter-field label {
+        display: block;
+        color: #30334f;
+        font-weight: 600;
+        margin-bottom: 9px;
+        font-size: 14px;
+    }
+
+    .filter-field input,
+    .filter-field select {
+        width: 100%;
+        height: 46px;
+        padding: 0 12px;
+        border: 1px solid #e2e3ee;
+        border-radius: 9px;
+        background: white;
+        font-size: 14px;
+    }
+
+    .filter-field input:focus,
+    .filter-field select:focus {
+        outline: none;
+        border-color: #7c3aed;
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, .12);
+    }
+
+    .filter-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .btn-search,
+    .btn-reset,
+    .btn-details {
+        display: inline-block;
+        text-align: center;
+        text-decoration: none;
+        border-radius: 9px;
+        padding: 12px 17px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: .2s ease;
+    }
+
+    .btn-search,
+    .btn-details {
+        background: #6d28d9;
+        color: white;
+        border: none;
+    }
+
+    .btn-search:hover,
+    .btn-details:hover {
+        background: #5b21b6;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .btn-reset {
+        border: 1px solid #d8d9e5;
+        color: #55586c;
+        background: white;
+    }
+
+    .btn-reset:hover {
+        background: #f2f0ff;
+        border-color: #c4b5fd;
+        color: #6d28d9;
+    }
+
+    /* RESULTS */
+
+    .results-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .results-heading h2 {
+        color: #5146b8;
+        font-size: 23px;
+        margin: 0;
+        font-weight: 750;
+    }
+
+    .results-count {
+        color: #777b91;
+        font-size: 14px;
+        background: white;
+        border: 1px solid #ececf5;
+        padding: 8px 14px;
+        border-radius: 20px;
+    }
+
+    /* EVENT CARDS */
+
+    .events-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 25px;
+    }
+
+    .event-card {
+        background: white;
+        border: 1px solid #ededf4;
+        border-radius: 17px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(35, 35, 80, .06);
+        transition: transform .25s ease, box-shadow .25s ease;
+        min-width: 0;
+    }
+
+    .event-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 14px 30px rgba(35, 35, 80, .12);
+    }
+
+    .event-image,
+    .image-placeholder {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .image-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eeecfb;
+        color: #6558c9;
+        font-weight: 600;
+    }
+
+    .card-body {
+        padding: 22px;
+    }
+
+    .event-title {
+        color: #252747;
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1.4;
+        margin: 0 0 12px;
+    }
+
+    .event-description {
+        color: #777b8e;
+        font-size: 14px;
+        line-height: 1.7;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 48px;
+        margin-bottom: 15px;
+    }
+
+    .event-divider {
+        border: none;
+        border-top: 1px solid #eeeeF4;
+        margin: 16px 0;
+    }
+
+    .event-info {
+        color: #62667a;
+        font-size: 14px;
+        margin: 0 0 12px;
+        line-height: 1.5;
+    }
+
+    .event-info strong {
+        color: #30334f;
+    }
+
+    .event-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-top: 18px;
+    }
+
+    .event-price {
+        color: #6d28d9;
+        font-size: 20px;
+        font-weight: 750;
+    }
+
+    .event-status {
+        background: #e3f7eb;
+        color: #21834a;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        border: 1px solid #c8eed7;
+    }
+
+    .details-wrapper {
+        margin-top: 22px;
+    }
+
+    .btn-details {
+        width: 100%;
+        padding: 13px;
+    }
+
+    /* EMPTY STATE */
+
+    .empty-state {
+        background: white;
+        border: 1px dashed #d8d7e9;
+        border-radius: 16px;
+        padding: 50px 20px;
+        color: #777b91;
+        text-align: center;
+    }
+
+    .empty-state h3 {
+        color: #5146b8;
+        margin-bottom: 10px;
+    }
+
+    /* PAGINATION */
+
+    .navigation {
+        display: flex;
+        justify-content: center;
+        margin-top: 35px;
+    }
+
+    .navigation a,
+    .navigation span {
+        border-radius: 7px;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 900px) {
+        .filter-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .events-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 600px) {
+        .catalogue-page {
+            padding: 25px 12px;
+        }
+
+        .page-heading {
+            font-size: 27px;
+        }
+
+        .filter-grid,
+        .events-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .results-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .filter-panel {
+            padding: 18px;
+        }
+    }
+</style>
+
+<div class="catalogue-page">
+    <div class="catalogue-container">
+
+        <div style="text-align: center; margin-bottom: 35px;">
+            <h1 class="page-heading">Découvrez nos événements</h1>
+            <p class="page-subtitle">
+                Retrouvez les événements qui vous intéressent.
+            </p>
+        </div>
+
+        <div class="filter-panel">
+            <form method="get" action="{{ path('app_catalogue') }}">
+                <div class="filter-grid">
+
+                    <div class="filter-field">
+                        <label>Recherche</label>
+                        <input
+                            type="text"
+                            name="search"
+                            placeholder="Rechercher un événement..."
+                            value="{{ search }}"
+                        >
+                    </div>
+
+                    <div class="filter-field">
+                        <label>Catégorie</label>
+                        <select name="category">
+                            <option value="">Toutes les catégories</option>
+                            {% for category in categories %}
+                                <option
+                                    value="{{ category.id }}"
+                                    {% if selectedCategory == category.id ~ '' %}selected{% endif %}
+                                >
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-field">
+                        <label>Trier par</label>
+                        <select name="sort">
+                            <option value="">Trier par...</option>
+                            <option value="date_asc" {% if sort == 'date_asc' %}selected{% endif %}>
+                                Date : plus proche
+                            </option>
+                            <option value="date_desc" {% if sort == 'date_desc' %}selected{% endif %}>
+                                Date : plus éloignée
+                            </option>
+                            <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>
+                                Prix : croissant
+                            </option>
+                            <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>
+                                Prix : décroissant
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="filter-actions">
+                        <button type="submit" class="btn-search">Rechercher</button>
+                        <a href="{{ path('app_catalogue') }}" class="btn-reset">
+                            Réinitialiser
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+
+        <div class="results-heading">
+            <h2>Nos événements</h2>
+
+            <span class="results-count">
+                {% if totalEvents > 1 %}
+                    {{ totalEvents }} événements trouvés
+                {% elseif totalEvents == 1 %}
+                    1 événement trouvé
+                {% else %}
+                    Aucun événement trouvé
+                {% endif %}
+            </span>
+        </div>
+
+        {% if events is empty %}
+
+            <div class="empty-state">
+                <h3>Aucun événement trouvé</h3>
+                <p>Essayez de modifier votre recherche ou vos filtres.</p>
+            </div>
+
+        {% else %}
+
+            <div class="events-grid">
+
+                {% for event in events %}
+
+                    <div class="event-card">
+
+                        {% if event.image %}
+                            <img
+                                src="{{ asset('uploads/events/' ~ event.image) }}"
+                                class="event-image"
+                                alt="{{ event.title }}"
+                            >
+                        {% else %}
+                            <div class="image-placeholder">
+                                Image non disponible
+                            </div>
+                        {% endif %}
+
+                        <div class="card-body">
+
+                            <h3 class="event-title">{{ event.title }}</h3>
+
+                            <p class="event-description">
+                                {{ event.description }}
+                            </p>
+
+                            <hr class="event-divider">
+
+                            <p class="event-info">
+                                <strong>Date :</strong>
+                                {{ event.startDate ? event.startDate|date('d/m/Y H:i') : 'Non définie' }}
+                            </p>
+
+                            <p class="event-info">
+                                <strong>Catégorie :</strong>
+                                {{ event.category ? event.category.name : 'Non définie' }}
+                            </p>
+
+                            <p class="event-info">
+                                <strong>Lieu :</strong>
+                                {{ event.venue ? event.venue.name : 'Non défini' }}
+                            </p>
+
+                            <div class="event-bottom">
+                                <span class="event-price">
+                                    {{ event.basePrice }} DT
+                                </span>
+
+                                <span class="event-status">
+                                    {{ event.status }}
+                                </span>
+                            </div>
+
+                            <div class="details-wrapper">
+                                <a
+                                    href="{{ path('app_catalogue_show', {'id': event.id}) }}"
+                                    class="btn-details"
+                                >
+                                    Voir détails
+                                </a>
+                            </div>
+
+                        </div>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="navigation">
+                {{ knp_pagination_render(events) }}
+            </div>
+
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

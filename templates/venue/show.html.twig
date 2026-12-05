@@ -1,0 +1,252 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails du lieu{% endblock %}
+
+{% block body %}
+
+<style>
+    .venue-show-page {
+        min-height: 100vh;
+        background: #f7f7fc;
+        padding: 45px 20px;
+        font-family: Arial, sans-serif;
+    }
+
+    .venue-show-page .show-container {
+        max-width: 900px;
+        margin: auto;
+    }
+
+    .venue-show-page .page-title {
+        color: #252747;
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .venue-show-page .page-subtitle {
+        color: #777b91;
+        margin-bottom: 30px;
+    }
+
+    .venue-show-page .show-card {
+        background: white;
+        border: 1px solid #ededf4;
+        border-radius: 17px;
+        overflow: hidden;
+        box-shadow: 0 5px 22px rgba(35, 35, 80, .06);
+    }
+
+    .venue-show-page .venue-image {
+        width: 100%;
+        height: 320px;
+        object-fit: cover;
+        display: block;
+        background: #eeeef6;
+    }
+
+    .venue-show-page .image-placeholder {
+        height: 220px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eeeef6;
+        color: #777b91;
+    }
+
+    .venue-show-page .show-content {
+        padding: 30px;
+    }
+
+    .venue-show-page .venue-id {
+        color: #85889b;
+        font-size: 13px;
+        margin-bottom: 10px;
+    }
+
+    .venue-show-page .venue-name {
+        color: #252747;
+        font-size: 28px;
+        font-weight: 800;
+        margin-bottom: 25px;
+    }
+
+    .venue-show-page .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .venue-show-page .info-item {
+        background: #f8f8fd;
+        border: 1px solid #ededf4;
+        border-radius: 12px;
+        padding: 18px;
+    }
+
+    .venue-show-page .info-label {
+        display: block;
+        color: #85889b;
+        font-size: 13px;
+        margin-bottom: 9px;
+    }
+
+    .venue-show-page .info-value {
+        color: #30334f;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    .venue-show-page .description-item {
+        grid-column: 1 / -1;
+    }
+
+    .venue-show-page .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-top: 28px;
+    }
+
+    .venue-show-page .btn {
+        display: inline-block;
+        padding: 11px 20px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+    }
+
+    .venue-show-page .btn-back {
+        background: #eeeef6;
+        color: #454862;
+    }
+
+    .venue-show-page .btn-edit {
+        background: #6558c9;
+        color: white;
+    }
+
+    .venue-show-page .btn-back:hover {
+        background: #e1e1ed;
+    }
+
+    .venue-show-page .btn-edit:hover {
+        background: #5145ad;
+    }
+
+    .venue-show-page .delete-section {
+        display: inline-flex;
+    }
+
+    @media (max-width: 600px) {
+        .venue-show-page {
+            padding: 25px 12px;
+        }
+
+        .venue-show-page .show-content {
+            padding: 20px;
+        }
+
+        .venue-show-page .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .venue-show-page .description-item {
+            grid-column: auto;
+        }
+
+        .venue-show-page .page-title {
+            font-size: 26px;
+        }
+
+        .venue-show-page .venue-image {
+            height: 220px;
+        }
+    }
+</style>
+
+<div class="venue-show-page">
+    <div class="show-container">
+
+        <h1 class="page-title">Détails du lieu</h1>
+
+        <p class="page-subtitle">
+            Consultez toutes les informations de ce lieu.
+        </p>
+
+        <div class="show-card">
+
+            {% if venue.image %}
+                <img
+                    src="{{ asset('uploads/venues/' ~ venue.image) }}"
+                    alt="{{ venue.name }}"
+                    class="venue-image"
+                >
+            {% else %}
+                <div class="image-placeholder">
+                    Aucune image disponible
+                </div>
+            {% endif %}
+
+            <div class="show-content">
+
+                <div class="venue-id">Lieu #{{ venue.id }}</div>
+
+                <h2 class="venue-name">{{ venue.name }}</h2>
+
+                <div class="info-grid">
+
+                    <div class="info-item">
+                        <span class="info-label">Adresse</span>
+                        <span class="info-value">{{ venue.address }}</span>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Ville</span>
+                        <span class="info-value">{{ venue.city }}</span>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Capacité</span>
+                        <span class="info-value">{{ venue.capacity }} personnes</span>
+                    </div>
+
+                    <div class="info-item description-item">
+                        <span class="info-label">Description</span>
+                        <span class="info-value">
+                            {{ venue.description ?: 'Aucune description disponible.' }}
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="actions">
+
+                    <a href="{{ path('app_venue_index') }}" class="btn btn-back">
+                        ← Retour à la liste
+                    </a>
+
+                    <a href="{{ path('app_venue_edit', {'id': venue.id}) }}"
+                       class="btn btn-edit">
+                        Modifier
+                    </a>
+
+                    <div class="delete-section">
+                        {{ include('venue/_delete_form.html.twig') }}
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
