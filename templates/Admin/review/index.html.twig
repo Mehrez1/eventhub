@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modération des avis{% endblock %}
+
+{% block body %}
+    <h1>Modération des avis</h1>
+
+    {% for type in ['success', 'danger'] %}
+        {% for message in app.flashes(type) %}
+            <div class="alert alert-{{ type }}">{{ message }}</div>
+        {% endfor %}
+    {% endfor %}
+
+    <p>
+        Filtrer :
+        <a href="{{ path('admin_review_index') }}">Tous</a> |
+        <a href="{{ path('admin_review_index', {visibility: 'visible'}) }}">Visibles</a> |
+        <a href="{{ path('admin_review_index', {visibility: 'hidden'}) }}">Masqués</a> |
+        <a href="{{ path('admin_dashboard') }}">Retour au dashboard</a>
+    </p>
+
+    <p>{{ reviews.getTotalItemCount }} avis</p>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Événement</th>
+                <th>Auteur</th>
+                <th>Note</th>
+                <th>Commentaire</th>
+                <th>Date</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for review in reviews %}
+                <tr>
+                    <td>{{ review.id }}</td>
+                    <td>
+                        <a href="{{ path('app_catalogue_show', {id: review.event.id}) }}">
+                            {{ review.event.title }}
+                        </a>
+                    </td>
+                    <td>{{ review.user.firstName }} {{ review.user.lastName }}</td>
+                    <td>{{ review.rating }}/5</td>
+                    <td>{{ review.comment }}</td>
+                    <td>{{ review.createdAt|date('d/m/Y H:i') }}</td>
+                    <td>{{ review.visible ? 'Visible' : 'Masqué' }}</td>
+                    <td>
+                        <form method="post" action="{{ path('admin_review_toggle', {id: review.id}) }}" style="display:inline">
+                            <input type="hidden" name="_token" value="{{ csrf_token('toggle' ~ review.id) }}">
+                            <button type="submit">{{ review.visible ? 'Masquer' : 'Afficher' }}</button>
+                        </form>
+                        <form method="post" action="{{ path('admin_review_delete', {id: review.id}) }}" style="display:inline" onsubmit="return confirm('Supprimer cet avis ?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ review.id) }}">
+                            <button type="submit">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="8">Aucun avis trouvé.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="navigation">
+        {{ knp_pagination_render(reviews) }}
+    </div>
+{% endblock %}

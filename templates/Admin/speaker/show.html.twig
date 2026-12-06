@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ speaker.name }}{% endblock %}
+
+{% block body %}
+    <h1>{{ speaker.name }}</h1>
+
+    {% if speaker.photo %}
+        <p>
+            <img src="{{ asset('uploads/speakers/' ~ speaker.photo) }}" alt="{{ speaker.name }}" style="max-width:200px;border-radius:8px;">
+        </p>
+    {% endif %}
+
+    <p><strong>Biographie :</strong></p>
+    <p>{{ speaker.bio|nl2br }}</p>
+
+    <h2>Événements associés ({{ speaker.events|length }})</h2>
+    <ul>
+        {% for event in speaker.events %}
+            <li>
+                <a href="{{ path('app_catalogue_show', {id: event.id}) }}">{{ event.title }}</a>
+                ({{ event.startDate ? event.startDate|date('d/m/Y') : '' }})
+            </li>
+        {% else %}
+            <li>Aucun événement associé.</li>
+        {% endfor %}
+    </ul>
+
+    <p>
+        <a href="{{ path('admin_speaker_edit', {id: speaker.id}) }}">Modifier</a> |
+        <a href="{{ path('admin_speaker_index') }}">Retour à la liste</a>
+    </p>
+
+    {{ include('admin/speaker/_delete_form.html.twig') }}
+{% endblock %}

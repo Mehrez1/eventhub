@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des intervenants{% endblock %}
+
+{% block body %}
+    <h1>Gestion des intervenants</h1>
+
+    {% for type in ['success', 'danger'] %}
+        {% for message in app.flashes(type) %}
+            <div class="alert alert-{{ type }}">{{ message }}</div>
+        {% endfor %}
+    {% endfor %}
+
+    <p>
+        <a href="{{ path('admin_speaker_new') }}">Nouvel intervenant</a> |
+        <a href="{{ path('admin_dashboard') }}">Retour au dashboard</a>
+    </p>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Photo</th>
+                <th>Nom</th>
+                <th>Événements</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for speaker in speakers %}
+                <tr>
+                    <td>{{ speaker.id }}</td>
+                    <td>
+                        {% if speaker.photo %}
+                            <img src="{{ asset('uploads/speakers/' ~ speaker.photo) }}" alt="{{ speaker.name }}" style="width:48px;height:48px;object-fit:cover;border-radius:50%;">
+                        {% else %}
+                            <span>-</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ speaker.name }}</td>
+                    <td>{{ speaker.events|length }}</td>
+                    <td>
+                        <a href="{{ path('admin_speaker_show', {id: speaker.id}) }}">Voir</a>
+                        <a href="{{ path('admin_speaker_edit', {id: speaker.id}) }}">Modifier</a>
+                        {{ include('admin/speaker/_delete_form.html.twig') }}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5">Aucun intervenant enregistré.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

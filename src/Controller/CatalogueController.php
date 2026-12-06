@@ -3,8 +3,13 @@
 namespace App\Controller;
 
 use App\Entity\Event;
+use App\Entity\Review;
+use App\Entity\User;
+use App\Form\ReviewType;
 use App\Repository\EventRepository;
 use App\Repository\CategoryRepository;
+use App\Repository\ReviewRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
@@ -83,11 +88,47 @@ final class CatalogueController extends AbstractController
     }
 
     // Détail d'un événement
-    #[Route('/catalogue/{id}', name: 'app_catalogue_show', requirements: ['id' => '\d+'])]
-    public function show(Event $event): Response
-    {
+    #[Route('/catalogue/{id}', name: 'app_catalogue_show', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function show(
+        Event $event,
+        Request $request,
+        ReviewRepository $reviewRepository,
+        EntityManagerInterface $entityManager
+    ): Response {
+        $user = $this->getUser();
+        $existingReview = null;
+        $reviewForm = null;
+
+        if ($user instanceof User) {
+            $existingReview = $reviewRepository->findOneByUserAndEvent($user, $event);
+
+            if ($existingReview === null) {
+                $review = new Review();
+                $review->setUser($user);
+                $review->setEvent($event);
+
+                $form = $this->createForm(ReviewType::class, $review);
+                $form->handleRequest($request);
+
+                if ($form->isSubmitted() && $form->isValid()) {
+                    $entityManager->persist($review);
+                    $entityManager->flush();
+
+                    $this->addFlash('success', 'Votre avis a bien été publié.');
+
+                    return $this->redirectToRoute('app_catalogue_show', ['id' => $event->getId()]);
+                }
+
+                $reviewForm = $form->createView();
+            }
+        }
+
         return $this->render('catalogue/show.html.twig', [
             'event' => $event,
+            'reviews' => $reviewRepository->findVisibleByEvent($event),
+            'averageRating' => $reviewRepository->getAverageRatingForEvent($event),
+            'existingReview' => $existingReview,
+            'reviewForm' => $reviewForm,
         ]);
     }
 }

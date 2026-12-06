@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier {{ speaker.name }}{% endblock %}
+
+{% block body %}
+    <h1>Modifier l'intervenant</h1>
+
+    {{ include('admin/speaker/_form.html.twig', {'button_label': 'Mettre à jour'}) }}
+
+    <p>
+        <a href="{{ path('admin_speaker_index') }}">Retour à la liste</a>
+        {{ include('admin/speaker/_delete_form.html.twig') }}
+    </p>
+{% endblock %}

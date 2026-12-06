@@ -233,6 +233,104 @@
                     <span class="event-status">{{ event.status }}</span>
                 </div>
 
+                <hr class="details-divider">
+
+                <h2 class="info-title">Intervenants</h2>
+                {% if event.speakers is empty %}
+                    <p style="color: #777b91;">Aucun intervenant annoncé pour cet événement.</p>
+                {% else %}
+                    <div class="info-grid">
+                        {% for speaker in event.speakers %}
+                            <div class="info-item" style="display: flex; gap: 14px; align-items: flex-start;">
+                                {% if speaker.photo %}
+                                    <img
+                                        src="{{ asset('uploads/speakers/' ~ speaker.photo) }}"
+                                        alt="{{ speaker.name }}"
+                                        style="width: 64px; height: 64px; object-fit: cover; border-radius: 50%; flex-shrink: 0;"
+                                    >
+                                {% else %}
+                                    <div style="width: 64px; height: 64px; border-radius: 50%; background: #eeecfb; color: #5146b8; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;">
+                                        {{ speaker.name|slice(0, 1)|upper }}
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <span class="info-value" style="display: block; margin-bottom: 6px;">{{ speaker.name }}</span>
+                                    <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #62667a;">{{ speaker.bio }}</p>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <hr class="details-divider">
+
+                <h2 class="info-title">
+                    Avis des participants
+                    {% if averageRating is not null %}
+                        <span style="font-size: 15px; font-weight: 600; color: #f59e0b; margin-left: 8px;">
+                            ★ {{ averageRating }}/5 ({{ reviews|length }} avis)
+                        </span>
+                    {% endif %}
+                </h2>
+
+                {% for type in ['success', 'danger'] %}
+                    {% for message in app.flashes(type) %}
+                        <div class="alert alert-{{ type }}" style="padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; background: {{ type == 'success' ? '#e3f7eb' : '#fde8e8' }}; color: {{ type == 'success' ? '#21834a' : '#b91c1c' }};">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+
+                {% if app.user %}
+                    {% if reviewForm is not null %}
+                        <div class="info-item" style="margin-bottom: 24px;">
+                            <h3 style="font-size: 16px; color: #30334f; margin-top: 0; margin-bottom: 14px;">Laisser un avis</h3>
+                            {{ form_start(reviewForm) }}
+                                <div style="margin-bottom: 12px;">
+                                    {{ form_row(reviewForm.rating) }}
+                                </div>
+                                <div style="margin-bottom: 12px;">
+                                    {{ form_row(reviewForm.comment) }}
+                                </div>
+                                <button type="submit" style="background: #6558c9; color: white; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                                    Publier mon avis
+                                </button>
+                            {{ form_end(reviewForm) }}
+                        </div>
+                    {% elseif existingReview %}
+                        <p style="color: #62667a; background: #f8f8fd; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px;">
+                            Vous avez déjà publié un avis pour cet événement ({{ existingReview.rating }}/5).
+                        </p>
+                    {% endif %}
+                {% else %}
+                    <p style="color: #777b91; margin-bottom: 20px;">
+                        <a href="{{ path('app_login') }}" style="color: #6558c9; font-weight: 600;">Connectez-vous</a> pour laisser un avis.
+                    </p>
+                {% endif %}
+
+                {% if reviews is empty %}
+                    <p style="color: #777b91;">Aucun avis pour le moment. Soyez le premier à donner votre avis !</p>
+                {% else %}
+                    <div style="display: flex; flex-direction: column; gap: 14px;">
+                        {% for review in reviews %}
+                            <div class="info-item">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+                                    <strong style="color: #30334f;">
+                                        {{ review.user.firstName }} {{ review.user.lastName|slice(0, 1)|upper }}.
+                                    </strong>
+                                    <span style="color: #f59e0b; font-weight: 700;">
+                                        {% for i in 1..5 %}{{ i <= review.rating ? '★' : '☆' }}{% endfor %}
+                                        <span style="color: #777b91; font-weight: 400; font-size: 13px; margin-left: 6px;">
+                                            {{ review.createdAt|date('d/m/Y') }}
+                                        </span>
+                                    </span>
+                                </div>
+                                <p style="margin: 0; color: #4b5563; line-height: 1.6;">{{ review.comment }}</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
             </div>
         </div>
 

@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvel intervenant{% endblock %}
+
+{% block body %}
+    <h1>Créer un intervenant</h1>
+
+    {{ include('admin/speaker/_form.html.twig') }}
+
+    <p><a href="{{ path('admin_speaker_index') }}">Retour à la liste</a></p>
+{% endblock %}
