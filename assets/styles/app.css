@@ -1,21 +1,30 @@
 :root {
-    --eh-primary: #6d28d9;
+    --eh-primary: #7c3aed;
     --eh-primary-dark: #5b21b6;
     --eh-primary-light: #ede9fe;
-    --eh-bg: #f7f7fc;
-    --eh-text: #1e1b4b;
-    --eh-card-border: #ececf5;
+    --eh-cyan: #06b6d4;
+    --eh-bg: #f8fafc;
+    --eh-surface: #ffffff;
+    --eh-text: #0f172a;
+    --eh-muted: #64748b;
+    --eh-card-border: #e2e8f0;
 }
 
 [data-bs-theme="dark"] {
-    --eh-bg: #0f172a;
-    --eh-text: #f1f5f9;
-    --eh-primary-light: rgba(124, 58, 237, 0.22);
-    --eh-card-border: #1e293b;
+    --eh-primary: #8b5cf6;
+    --eh-primary-dark: #7c3aed;
+    --eh-primary-light: rgba(139, 92, 246, 0.18);
+    --eh-cyan: #22d3ee;
+    --eh-bg: #0b1020;
+    --eh-surface: #11182a;
+    --eh-text: #f8fafc;
+    --eh-muted: #94a3b8;
+    --eh-card-border: rgba(148, 163, 184, 0.16);
 }
 
 body {
     background-color: var(--eh-bg);
+    color: var(--eh-text);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     min-height: 100vh;
     display: flex;
@@ -23,37 +32,49 @@ body {
     transition: background-color 0.25s ease, color 0.25s ease;
 }
 
+h1, h2, h3, h4, .display-1, .display-2, .display-3, .display-4, .display-5, .display-6, .navbar-brand {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    letter-spacing: -0.02em;
+}
+
 main {
     flex: 1 0 auto;
 }
 
 .navbar-eventhub {
-    background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 100%);
-    backdrop-filter: blur(8px);
+    background: rgba(11, 16, 32, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.navbar-eventhub.scrolled {
+    background: rgba(11, 16, 32, 0.96);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25) !important;
 }
 
 .btn-eh-primary {
-    background-color: var(--eh-primary);
-    border-color: var(--eh-primary);
+    background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);
+    border: none;
     color: #fff;
-    transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
 .btn-eh-primary:hover,
 .btn-eh-primary:focus {
-    background-color: var(--eh-primary-dark);
-    border-color: var(--eh-primary-dark);
     color: #fff;
+    filter: brightness(1.08);
     transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(109, 40, 217, 0.25);
+    box-shadow: 0 8px 22px rgba(139, 92, 246, 0.35);
 }
 
 .text-eh-primary {
     color: var(--eh-primary) !important;
 }
 
-[data-bs-theme="dark"] .text-eh-primary {
-    color: #a78bfa !important;
+.text-eh-cyan {
+    color: var(--eh-cyan) !important;
 }
 
 .bg-eh-soft {
@@ -65,29 +86,42 @@ main {
     color: #c4b5fd;
 }
 
+/* Editorial Hero with subtle ambient glow */
 .hero-eventhub {
-    background: linear-gradient(135deg, #1e1b4b 0%, #5b21b6 60%, #7c3aed 100%);
-    color: #fff;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(circle at 15% 20%, rgba(139, 92, 246, 0.28), transparent 45%),
+                radial-gradient(circle at 85% 75%, rgba(34, 211, 238, 0.18), transparent 45%),
+                linear-gradient(135deg, #0b1020 0%, #11182a 60%, #1e1b4b 100%);
+    color: #f8fafc;
+}
+
+.hero-glass-panel {
+    background: rgba(17, 24, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    backdrop-filter: blur(16px);
+    border-radius: 1.25rem;
 }
 
 .event-card-eh {
+    background-color: var(--eh-surface);
     transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
     border: 1px solid var(--eh-card-border);
-    border-radius: 1rem;
+    border-radius: 1.15rem;
     overflow: hidden;
 }
 
 .event-card-eh:hover {
     transform: translateY(-6px);
-    box-shadow: 0 16px 32px rgba(109, 40, 217, 0.14) !important;
-    border-color: rgba(109, 40, 217, 0.35);
+    box-shadow: 0 18px 36px rgba(139, 92, 246, 0.16) !important;
+    border-color: rgba(139, 92, 246, 0.45);
 }
 
 .event-card-img {
     height: 210px;
     object-fit: cover;
     width: 100%;
-    transition: transform 0.4s ease;
+    transition: transform 0.45s ease;
 }
 
 .event-card-eh:hover .event-card-img {
@@ -101,11 +135,12 @@ main {
 }
 
 [data-bs-theme="dark"] .event-card-placeholder {
-    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+    background: linear-gradient(135deg, #11182a 0%, #1e1b4b 100%);
     color: #c4b5fd;
 }
 
 .category-card-eh {
+    background-color: var(--eh-surface);
     transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     border: 1px solid var(--eh-card-border);
     border-radius: 1rem;
@@ -114,7 +149,7 @@ main {
 .category-card-eh:hover {
     transform: translateY(-4px);
     border-color: var(--eh-primary);
-    box-shadow: 0 10px 24px rgba(109, 40, 217, 0.12) !important;
+    box-shadow: 0 12px 26px rgba(139, 92, 246, 0.14) !important;
 }
 
 .filter-pill-eh {
@@ -136,22 +171,50 @@ main {
 }
 
 .filter-pill-eh.active {
-    background-color: var(--eh-primary);
-    border-color: var(--eh-primary);
+    background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);
+    border-color: transparent;
     color: #fff !important;
 }
 
+/* List view for catalogue */
+.catalogue-list-mode .catalogue-col {
+    width: 100% !important;
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+}
+
+@media (min-width: 768px) {
+    .catalogue-list-mode .event-card-eh {
+        flex-direction: row !important;
+    }
+
+    .catalogue-list-mode .event-card-img,
+    .catalogue-list-mode .event-card-placeholder {
+        width: 280px !important;
+        height: 100% !important;
+        min-height: 220px;
+        flex-shrink: 0;
+    }
+}
+
+.cta-banner-eh {
+    background: radial-gradient(circle at 90% 10%, rgba(34, 211, 238, 0.2), transparent 45%),
+                linear-gradient(135deg, #11182a 0%, #4c1d95 100%);
+    color: #f8fafc;
+    border-radius: 1.5rem;
+}
+
 [data-bs-theme="dark"] .bg-white {
-    background-color: #1e293b !important;
+    background-color: var(--eh-surface) !important;
 }
 
 [data-bs-theme="dark"] .text-dark {
-    color: #f1f5f9 !important;
+    color: var(--eh-text) !important;
 }
 
 [data-bs-theme="dark"] .card {
-    background-color: #1e293b;
-    border-color: #334155;
+    background-color: var(--eh-surface);
+    border-color: var(--eh-card-border);
 }
 
 @keyframes ehFadeUp {

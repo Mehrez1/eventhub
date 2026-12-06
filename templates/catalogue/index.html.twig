@@ -79,15 +79,25 @@
 
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
             <h2 class="h4 fw-bold mb-0">Nos événements</h2>
-            <span class="badge bg-eh-soft rounded-pill px-3 py-2 fs-6">
-                {% if totalEvents > 1 %}
-                    {{ totalEvents }} événements trouvés
-                {% elseif totalEvents == 1 %}
-                    1 événement trouvé
-                {% else %}
-                    Aucun événement trouvé
-                {% endif %}
-            </span>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-eh-soft rounded-pill px-3 py-2 fs-6">
+                    {% if totalEvents > 1 %}
+                        {{ totalEvents }} événements trouvés
+                    {% elseif totalEvents == 1 %}
+                        1 événement trouvé
+                    {% else %}
+                        Aucun événement trouvé
+                    {% endif %}
+                </span>
+                <div class="btn-group" role="group" aria-label="Mode d'affichage">
+                    <button type="button" id="viewGrid" class="btn btn-sm btn-outline-secondary active" title="Vue grille">
+                        <i class="bi bi-grid-3x3-gap"></i>
+                    </button>
+                    <button type="button" id="viewList" class="btn btn-sm btn-outline-secondary" title="Vue liste">
+                        <i class="bi bi-list-ul"></i>
+                    </button>
+                </div>
+            </div>
         </div>
 
         {% if events is empty %}
@@ -100,9 +110,9 @@
                 </div>
             </div>
         {% else %}
-            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            <div id="catalogueGrid" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
                 {% for event in events %}
-                    <div class="col">
+                    <div class="col catalogue-col">
                         {% include 'partials/_card_event.html.twig' with {event: event} %}
                     </div>
                 {% endfor %}
@@ -113,4 +123,26 @@
             </div>
         {% endif %}
     </div>
+{% endblock %}
+
+{% block body_javascripts %}
+    <script>
+        (function () {
+            const grid = document.getElementById('catalogueGrid');
+            const btnGrid = document.getElementById('viewGrid');
+            const btnList = document.getElementById('viewList');
+            if (!grid || !btnGrid || !btnList) return;
+
+            const setView = (mode) => {
+                grid.classList.toggle('catalogue-list-mode', mode === 'list');
+                btnList.classList.toggle('active', mode === 'list');
+                btnGrid.classList.toggle('active', mode !== 'list');
+                localStorage.setItem('eh-catalogue-view', mode);
+            };
+
+            setView(localStorage.getItem('eh-catalogue-view') || 'grid');
+            btnGrid.addEventListener('click', () => setView('grid'));
+            btnList.addEventListener('click', () => setView('list'));
+        })();
+    </script>
 {% endblock %}
