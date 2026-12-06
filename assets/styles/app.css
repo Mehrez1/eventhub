@@ -2,7 +2,8 @@
     --eh-primary: #7c3aed;
     --eh-primary-dark: #5b21b6;
     --eh-primary-light: #ede9fe;
-    --eh-cyan: #06b6d4;
+    --eh-cyan: #22d3ee;
+    --eh-yellow: #facc15;
     --eh-bg: #f8fafc;
     --eh-surface: #ffffff;
     --eh-text: #0f172a;
@@ -192,14 +193,30 @@ main {
     color: #c4b5fd;
 }
 
-/* Editorial Hero with subtle ambient glow */
+/* Editorial Hero with subtle ambient glow + lightweight event bg */
 .hero-eventhub {
     position: relative;
     overflow: hidden;
-    background: radial-gradient(circle at 15% 20%, rgba(139, 92, 246, 0.28), transparent 45%),
-                radial-gradient(circle at 85% 75%, rgba(34, 211, 238, 0.18), transparent 45%),
-                linear-gradient(135deg, #0b1020 0%, #11182a 60%, #1e1b4b 100%);
+    background: linear-gradient(135deg, rgba(11, 16, 32, 0.92) 0%, rgba(17, 24, 42, 0.88) 60%, rgba(30, 27, 75, 0.88) 100%),
+                url('/images/demo/event-ai.jpg') center/cover no-repeat;
     color: #f8fafc;
+}
+
+.text-eh-yellow {
+    color: var(--eh-yellow) !important;
+}
+
+@media (max-width: 767.98px) {
+    .catalogue-mobile-compact .event-card-eh {
+        flex-direction: row !important;
+    }
+    .catalogue-mobile-compact .event-card-img,
+    .catalogue-mobile-compact .event-card-placeholder {
+        width: 120px !important;
+        height: auto !important;
+        min-height: 140px;
+        flex-shrink: 0;
+    }
 }
 
 .hero-glass-panel {

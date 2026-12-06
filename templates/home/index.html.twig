@@ -16,7 +16,7 @@
             <div class="row align-items-center gy-4">
                 <div class="col-lg-7">
                     <span class="badge bg-white bg-opacity-10 border border-white border-opacity-25 text-eh-cyan fw-semibold mb-3 px-3 py-2 rounded-pill">
-                        <i class="bi bi-stars me-1"></i>Plateforme de découverte &amp; billetterie
+                        <i class="bi bi-stars me-1"></i>EventHub Neon Experience
                     </span>
                     <h1 class="display-4 fw-bold mb-3 lh-sm">
                         Découvrez des expériences.<br>
@@ -50,11 +50,11 @@
                     </form>
 
                     <div class="d-flex flex-wrap gap-2">
-                        <a href="{{ path('app_catalogue') }}" class="btn btn-eh-primary px-4">
-                            Découvrir le catalogue
+                        <a href="{{ path('app_catalogue') }}" class="btn btn-eh-primary btn-lg px-4 fw-semibold">
+                            <i class="bi bi-compass me-2"></i>Trouver mon prochain événement
                         </a>
                         {% if not app.user %}
-                            <a href="{{ path('app_register') }}" class="btn btn-outline-light px-4">
+                            <a href="{{ path('app_register') }}" class="btn btn-outline-light btn-lg px-4">
                                 Créer un compte
                             </a>
                         {% endif %}
@@ -87,7 +87,7 @@
                                 <div class="small text-white-50">À venir</div>
                             </div>
                             <div class="col-4">
-                                <div class="fw-bold fs-5 text-warning">{{ speakersCount }}</div>
+                                <div class="fw-bold fs-5 text-eh-yellow">{{ speakersCount }}</div>
                                 <div class="small text-white-50">Intervenants</div>
                             </div>
                         </div>
@@ -97,13 +97,13 @@
         </div>
     </section>
 
-    {# Événements à la une (Layout éditorial asymétrique) #}
+    {# Événements cette semaine (3 cartes horizontales avec badges) #}
     <section class="py-5">
         <div class="container">
             <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
                 <div>
-                    <span class="text-eh-primary fw-semibold small text-uppercase">À ne pas manquer</span>
-                    <h2 class="h2 fw-bold mb-0">Événements qui valent le détour</h2>
+                    <span class="text-eh-primary fw-semibold small text-uppercase">Sélection du moment</span>
+                    <h2 class="h2 fw-bold mb-0">Événements cette semaine</h2>
                 </div>
                 <a href="{{ path('app_catalogue') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
                     Tout voir <i class="bi bi-arrow-right ms-1"></i>
@@ -118,84 +118,68 @@
                     ctaLabel: 'Explorer le catalogue'
                 } %}
             {% else %}
-                {% set mainEvent = featuredEvents|first %}
-                {% set sideEvents = featuredEvents|slice(1, 2) %}
+                {% set highlightBadges = [
+                    {label: 'Plus populaire', class: 'bg-warning text-dark'},
+                    {label: 'Dernières places', class: 'bg-danger text-white'},
+                    {label: 'Nouveau', class: 'bg-info text-dark'}
+                ] %}
 
-                <div class="row g-4">
-                    <div class="col-lg-{{ sideEvents is not empty ? '7' : '12' }}">
-                        <div class="card h-100 shadow-sm event-card-eh">
-                            {% if mainEvent.image %}
-                                <img src="{{ asset('uploads/events/' ~ mainEvent.image) }}" class="event-card-img" style="height: 300px;" alt="{{ mainEvent.title }}">
-                            {% else %}
-                                <div class="event-card-placeholder d-flex flex-column align-items-center justify-content-center" style="height: 300px;">
-                                    <i class="bi bi-calendar-event display-3"></i>
-                                </div>
-                            {% endif %}
-                            <div class="card-body p-4 d-flex flex-column">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    {% if mainEvent.category %}
-                                        <span class="badge bg-eh-soft rounded-pill px-3 py-2">
-                                            {{ categoryLabels[mainEvent.category.name]|default(mainEvent.category.name) }}
-                                        </span>
+                <div class="d-flex flex-column gap-4">
+                    {% for event in featuredEvents %}
+                        {% set badge = highlightBadges[loop.index0]|default({label: 'À la une', class: 'bg-primary text-white'}) %}
+                        <div class="card shadow-sm event-card-eh overflow-hidden">
+                            <div class="row g-0 align-items-stretch">
+                                <div class="col-md-4 col-lg-3">
+                                    {% if event.image %}
+                                        <img src="{{ asset('uploads/events/' ~ event.image) }}" class="w-100 h-100 object-fit-cover" style="min-height: 200px; max-height: 240px;" alt="{{ event.title }}">
+                                    {% else %}
+                                        <div class="event-card-placeholder h-100 d-flex align-items-center justify-content-center" style="min-height: 200px;">
+                                            <i class="bi bi-calendar-event fs-1"></i>
+                                        </div>
                                     {% endif %}
                                 </div>
-                                <h3 class="h3 fw-bold mb-2">{{ mainEvent.title }}</h3>
-                                <p class="text-muted mb-4">{{ mainEvent.description|length > 160 ? mainEvent.description|slice(0, 160) ~ '…' : mainEvent.description }}</p>
-                                <div class="mt-auto d-flex justify-content-between align-items-center flex-wrap gap-3 pt-3 border-top">
-                                    <div class="small text-muted">
-                                        <i class="bi bi-calendar3 text-eh-primary me-1"></i>{{ mainEvent.startDate ? mainEvent.startDate|date('d/m/Y H:i') : '' }}
-                                        {% if mainEvent.venue %}
-                                            <span class="ms-3"><i class="bi bi-geo-alt text-eh-primary me-1"></i>{{ mainEvent.venue.name }}</span>
-                                        {% endif %}
-                                    </div>
-                                    <div class="d-flex align-items-center gap-3">
-                                        <span class="fw-bold fs-4 text-eh-primary">{{ mainEvent.basePrice }} DT</span>
-                                        <a href="{{ path('app_catalogue_show', {id: mainEvent.id}) }}" class="btn btn-eh-primary px-4">
-                                            Découvrir <i class="bi bi-arrow-right ms-1"></i>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {% if sideEvents is not empty %}
-                        <div class="col-lg-5 d-flex flex-column gap-4">
-                            {% for event in sideEvents %}
-                                <div class="card shadow-sm event-card-eh flex-fill">
-                                    <div class="row g-0 h-100">
-                                        <div class="col-sm-5">
-                                            {% if event.image %}
-                                                <img src="{{ asset('uploads/events/' ~ event.image) }}" class="w-100 h-100 object-fit-cover" style="min-height: 170px;" alt="{{ event.title }}">
-                                            {% else %}
-                                                <div class="event-card-placeholder h-100 d-flex align-items-center justify-content-center" style="min-height: 170px;">
-                                                    <i class="bi bi-calendar-event fs-1"></i>
-                                                </div>
+                                <div class="col-md-8 col-lg-9">
+                                    <div class="card-body p-4 d-flex flex-column h-100">
+                                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                            <span class="badge {{ badge.class }} rounded-pill px-3 py-1 fw-semibold">
+                                                <i class="bi bi-lightning-charge-fill me-1"></i>{{ badge.label }}
+                                            </span>
+                                            {% if event.category %}
+                                                <span class="badge bg-eh-soft rounded-pill px-3 py-1">
+                                                    {{ categoryLabels[event.category.name]|default(event.category.name) }}
+                                                </span>
+                                            {% endif %}
+                                            {% if event.venue and event.venue.capacity %}
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">
+                                                    <i class="bi bi-people me-1"></i>{{ event.venue.capacity }} places
+                                                </span>
                                             {% endif %}
                                         </div>
-                                        <div class="col-sm-7">
-                                            <div class="card-body d-flex flex-column h-100 p-3">
-                                                {% if event.category %}
-                                                    <span class="badge bg-eh-soft rounded-pill align-self-start mb-2">
-                                                        {{ categoryLabels[event.category.name]|default(event.category.name) }}
-                                                    </span>
+
+                                        <h3 class="h4 fw-bold mb-2">{{ event.title }}</h3>
+                                        <p class="text-muted small mb-3">
+                                            {{ event.description|length > 150 ? event.description|slice(0, 150) ~ '…' : event.description }}
+                                        </p>
+
+                                        <div class="mt-auto d-flex justify-content-between align-items-center flex-wrap gap-3 pt-3 border-top">
+                                            <div class="d-flex flex-wrap gap-3 small text-secondary">
+                                                <span><i class="bi bi-calendar3 text-eh-primary me-1"></i>{{ event.startDate ? event.startDate|date('d/m/Y H:i') : 'Date à définir' }}</span>
+                                                {% if event.venue %}
+                                                    <span><i class="bi bi-geo-alt text-eh-primary me-1"></i>{{ event.venue.city ?: event.venue.name }}</span>
                                                 {% endif %}
-                                                <h4 class="h6 fw-bold mb-1">{{ event.title }}</h4>
-                                                <p class="small text-muted mb-2">
-                                                    <i class="bi bi-calendar3 me-1"></i>{{ event.startDate ? event.startDate|date('d/m/Y') : '' }}
-                                                    {% if event.venue %} · {{ event.venue.city ?: event.venue.name }}{% endif %}
-                                                </p>
-                                                <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
-                                                    <span class="fw-bold text-eh-primary">{{ event.basePrice }} DT</span>
-                                                    <a href="{{ path('app_catalogue_show', {id: event.id}) }}" class="btn btn-eh-primary btn-sm">Voir</a>
-                                                </div>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <span class="fw-bold fs-4 text-eh-yellow">{{ event.basePrice == 0 ? 'Gratuit' : event.basePrice ~ ' DT' }}</span>
+                                                <a href="{{ path('app_catalogue_show', {id: event.id}) }}" class="btn btn-eh-primary px-4">
+                                                    Voir l’événement <i class="bi bi-arrow-right ms-1"></i>
+                                                </a>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                            {% endfor %}
+                            </div>
                         </div>
-                    {% endif %}
+                    {% endfor %}
                 </div>
             {% endif %}
         </div>
@@ -324,7 +308,7 @@
                 </p>
                 <div class="d-flex justify-content-center flex-wrap gap-3">
                     <a href="{{ path('app_catalogue') }}" class="btn btn-eh-primary btn-lg px-4">
-                        Explorer les événements
+                        Trouver mon prochain événement
                     </a>
                     <a href="{{ path('app_contact') }}" class="btn btn-outline-light btn-lg px-4">
                         Nous contacter

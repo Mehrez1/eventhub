@@ -3,6 +3,7 @@
 namespace App\Form;
 
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -30,13 +31,18 @@ class ContactType extends AbstractType
                 ],
                 'attr' => ['placeholder' => 'vous@exemple.com'],
             ])
-            ->add('subject', TextType::class, [
+            ->add('subject', ChoiceType::class, [
                 'label' => 'Sujet',
-                'constraints' => [
-                    new Assert\NotBlank(message: 'Le sujet est obligatoire.'),
-                    new Assert\Length(min: 3, max: 150),
+                'placeholder' => 'Choisissez un sujet',
+                'choices' => [
+                    'Réservation' => 'Réservation',
+                    'Partenariat' => 'Partenariat',
+                    'Problème technique' => 'Problème technique',
+                    'Autre' => 'Autre',
                 ],
-                'attr' => ['placeholder' => 'Objet de votre message'],
+                'constraints' => [
+                    new Assert\NotBlank(message: 'Veuillez sélectionner un sujet.'),
+                ],
             ])
             ->add('message', TextareaType::class, [
                 'label' => 'Message',

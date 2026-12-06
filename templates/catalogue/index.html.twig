@@ -9,16 +9,17 @@
         'Sport': 'Sport',
         'Culture': 'Culture'
     } %}
+
     <div class="container py-5">
         <div class="text-center mb-4">
             <h1 class="display-6 fw-bold mb-2">Découvrez nos événements</h1>
             <p class="text-muted mb-0">
-                Filtrez par mot-clé, catégorie ou triez selon vos préférences
+                Filtrez par mot-clé, catégorie, période ou budget
             </p>
         </div>
 
-        {# Filtres visuels rapides par catégorie #}
-        <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+        {# Filtres visuels par catégorie #}
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
             <a href="{{ path('app_catalogue', {search: search, sort: sort}) }}"
                class="filter-pill-eh bg-body text-body {{ selectedCategory == '' ? 'active' : '' }}">
                 <i class="bi bi-grid-fill"></i> Toutes
@@ -31,9 +32,26 @@
             {% endfor %}
         </div>
 
+        {# Filtres rapides temporels & tarif (côté client sans toucher au backend Membre 2) #}
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-4" id="quickFilters">
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill active" data-quick="all">Tous</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" data-quick="today">
+                <i class="bi bi-calendar-day me-1"></i>Aujourd’hui
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" data-quick="week">
+                <i class="bi bi-calendar-week me-1"></i>Cette semaine
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" data-quick="month">
+                <i class="bi bi-calendar-month me-1"></i>Ce mois-ci
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" data-quick="free">
+                <i class="bi bi-tag me-1"></i>Gratuit
+            </button>
+        </div>
+
         {# Barre de recherche et tri #}
         <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 mb-4">
-            <form method="get" action="{{ path('app_catalogue') }}" class="row g-3 align-items-end">
+            <form method="get" action="{{ path('app_catalogue') }}" class="row g-3 align-items-end" data-no-loading="1">
                 <div class="col-md-5">
                     <label for="search" class="form-label fw-semibold small">Recherche</label>
                     <div class="input-group">
@@ -86,7 +104,7 @@
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
             <h2 class="h4 fw-bold mb-0">Nos événements</h2>
             <div class="d-flex align-items-center gap-2">
-                <span class="badge bg-eh-soft rounded-pill px-3 py-2 fs-6">
+                <span class="badge bg-eh-soft rounded-pill px-3 py-2 fs-6" id="catalogueCountBadge">
                     {% if totalEvents > 1 %}
                         {{ totalEvents }} événements trouvés
                     {% elseif totalEvents == 1 %}
@@ -95,7 +113,7 @@
                         Aucun événement trouvé
                     {% endif %}
                 </span>
-                <div class="btn-group" role="group" aria-label="Mode d'affichage">
+                <div class="btn-group d-none d-md-inline-flex" role="group" aria-label="Mode d'affichage">
                     <button type="button" id="viewGrid" class="btn btn-sm btn-outline-secondary active" title="Vue grille">
                         <i class="bi bi-grid-3x3-gap"></i>
                     </button>
@@ -115,12 +133,22 @@
                 ctaLabel: 'Réinitialiser les filtres'
             } %}
         {% else %}
-            <div id="catalogueGrid" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            <div id="catalogueGrid" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 catalogue-mobile-compact">
                 {% for event in events %}
-                    <div class="col catalogue-col">
+                    <div class="col catalogue-col"
+                         data-date="{{ event.startDate ? event.startDate|date('Y-m-d') : '' }}"
+                         data-price="{{ event.basePrice }}">
                         {% include 'partials/_card_event.html.twig' with {event: event} %}
                     </div>
                 {% endfor %}
+            </div>
+
+            <div id="quickEmptyState" class="d-none mt-4">
+                {% include 'partials/_empty_state.html.twig' with {
+                    icon: 'bi-funnel',
+                    title: 'Aucun événement pour ce filtre rapide',
+                    message: 'Cliquez sur « Tous » pour afficher à nouveau tous les événements.'
+                } %}
             </div>
 
             <div class="d-flex justify-content-center mt-5">
@@ -136,18 +164,66 @@
             const grid = document.getElementById('catalogueGrid');
             const btnGrid = document.getElementById('viewGrid');
             const btnList = document.getElementById('viewList');
-            if (!grid || !btnGrid || !btnList) return;
+            if (grid && btnGrid && btnList) {
+                const setView = (mode) => {
+                    grid.classList.toggle('catalogue-list-mode', mode === 'list');
+                    btnList.classList.toggle('active', mode === 'list');
+                    btnGrid.classList.toggle('active', mode !== 'list');
+                    localStorage.setItem('eh-catalogue-view', mode);
+                };
+                setView(localStorage.getItem('eh-catalogue-view') || 'grid');
+                btnGrid.addEventListener('click', () => setView('grid'));
+                btnList.addEventListener('click', () => setView('list'));
+            }
 
-            const setView = (mode) => {
-                grid.classList.toggle('catalogue-list-mode', mode === 'list');
-                btnList.classList.toggle('active', mode === 'list');
-                btnGrid.classList.toggle('active', mode !== 'list');
-                localStorage.setItem('eh-catalogue-view', mode);
-            };
+            const quickBtns = document.querySelectorAll('#quickFilters button[data-quick]');
+            const cols = document.querySelectorAll('#catalogueGrid .catalogue-col');
+            const emptyBox = document.getElementById('quickEmptyState');
+            const countBadge = document.getElementById('catalogueCountBadge');
 
-            setView(localStorage.getItem('eh-catalogue-view') || 'grid');
-            btnGrid.addEventListener('click', () => setView('grid'));
-            btnList.addEventListener('click', () => setView('list'));
+            if (quickBtns.length && cols.length) {
+                const now = new Date();
+                const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                const endOfWeek = new Date(startOfToday);
+                endOfWeek.setDate(endOfWeek.getDate() + 7);
+                const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
+
+                quickBtns.forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        quickBtns.forEach((b) => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        const mode = btn.dataset.quick;
+                        let visible = 0;
+
+                        cols.forEach((col) => {
+                            const price = parseFloat(col.dataset.price || '0');
+                            const dateStr = col.dataset.date;
+                            const d = dateStr ? new Date(dateStr + 'T00:00:00') : null;
+                            let show = true;
+
+                            if (mode === 'today') {
+                                show = d && d.getTime() === startOfToday.getTime();
+                            } else if (mode === 'week') {
+                                show = d && d >= startOfToday && d <= endOfWeek;
+                            } else if (mode === 'month') {
+                                show = d && d >= startOfToday && d <= endOfMonth;
+                            } else if (mode === 'free') {
+                                show = price === 0;
+                            }
+
+                            col.classList.toggle('d-none', !show);
+                            if (show) visible++;
+                        });
+
+                        if (emptyBox) {
+                            emptyBox.classList.toggle('d-none', visible > 0);
+                        }
+                        if (countBadge) {
+                            countBadge.textContent = visible + (visible > 1 ? ' événements trouvés' : ' événement trouvé');
+                        }
+                    });
+                });
+            }
         })();
     </script>
 {% endblock %}
