@@ -3,6 +3,7 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Review;
+use App\Repository\EventRepository;
 use App\Repository\ReviewRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Knp\Component\Pager\PaginatorInterface;
@@ -20,12 +21,15 @@ final class ReviewController extends AbstractController
     public function index(
         Request $request,
         ReviewRepository $reviewRepository,
+        EventRepository $eventRepository,
         PaginatorInterface $paginator
     ): Response {
         $visibility = $request->query->get('visibility');
+        $eventId = $request->query->getInt('event', 0) ?: null;
+        $rating = $request->query->getInt('rating', 0) ?: null;
 
         $reviews = $paginator->paginate(
-            $reviewRepository->adminListQuery($visibility),
+            $reviewRepository->adminListQuery($visibility, $eventId, $rating),
             $request->query->getInt('page', 1),
             15
         );
@@ -33,6 +37,9 @@ final class ReviewController extends AbstractController
         return $this->render('admin/review/index.html.twig', [
             'reviews' => $reviews,
             'visibility' => $visibility,
+            'events' => $eventRepository->findBy([], ['title' => 'ASC']),
+            'selectedEvent' => $eventId,
+            'selectedRating' => $rating,
         ]);
     }
 

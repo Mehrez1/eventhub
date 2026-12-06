@@ -8,6 +8,11 @@
     --eh-text: #0f172a;
     --eh-muted: #64748b;
     --eh-card-border: #e2e8f0;
+    --eh-font-heading: 'Space Grotesk', 'Inter', sans-serif;
+    --eh-font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    --eh-space-section: 3.5rem;
+    --eh-radius-card: 1.15rem;
+    --eh-radius-pill: 999px;
 }
 
 [data-bs-theme="dark"] {

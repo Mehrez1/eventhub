@@ -47,6 +47,18 @@
                 </li>
 
                 {% if app.user %}
+                    <li class="nav-item">
+                        {% if has_path('/mes-reservations') %}
+                            <a class="nav-link eh-nav-pill" href="/mes-reservations">
+                                <i class="bi bi-ticket-perforated me-1"></i>Mes réservations
+                            </a>
+                        {% else %}
+                            <span class="nav-link eh-nav-pill opacity-50" title="Bientôt disponible (Membre 3)" style="cursor: not-allowed;">
+                                <i class="bi bi-ticket-perforated me-1"></i>Mes réservations
+                            </span>
+                        {% endif %}
+                    </li>
+
                     {% if is_granted('ROLE_ADMIN') %}
                         <li class="nav-item">
                             <a class="btn btn-outline-warning btn-sm rounded-pill px-3 fw-semibold" href="{{ path('admin_dashboard') }}">
@@ -71,6 +83,17 @@
                                 <a class="dropdown-item py-2" href="{{ path('app_profile') }}">
                                     <i class="bi bi-person me-2 text-eh-primary"></i>Mon profil
                                 </a>
+                            </li>
+                            <li>
+                                {% if has_path('/mes-reservations') %}
+                                    <a class="dropdown-item py-2" href="/mes-reservations">
+                                        <i class="bi bi-ticket-perforated me-2 text-eh-primary"></i>Mes réservations
+                                    </a>
+                                {% else %}
+                                    <span class="dropdown-item py-2 text-muted" title="Bientôt disponible (Membre 3)">
+                                        <i class="bi bi-ticket-perforated me-2"></i>Mes réservations (bientôt)
+                                    </span>
+                                {% endif %}
                             </li>
                             <li>
                                 <a class="dropdown-item py-2" href="{{ path('app_profile_password') }}">

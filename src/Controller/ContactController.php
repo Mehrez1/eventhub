@@ -19,6 +19,24 @@ final class ContactController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            // Honeypot anti-spam
+            $honeypot = (string) $form->get('website')->getData();
+            if ($honeypot !== '') {
+                $this->addFlash('success', 'Votre message a bien été envoyé.');
+
+                return $this->redirectToRoute('app_contact');
+            }
+
+            // Limite d'envois par session (30 secondes)
+            $session = $request->getSession();
+            $lastSent = (int) $session->get('contact_last_sent', 0);
+            $now = time();
+            if ($lastSent > 0 && ($now - $lastSent) < 30) {
+                $this->addFlash('warning', 'Veuillez patienter quelques secondes avant d\'envoyer un nouveau message.');
+
+                return $this->redirectToRoute('app_contact');
+            }
+
             /** @var array{name: string, email: string, subject: string, message: string} $data */
             $data = $form->getData();
 
@@ -35,6 +53,7 @@ final class ContactController extends AbstractController
                 ));
 
             $mailer->send($email);
+            $session->set('contact_last_sent', $now);
 
             $this->addFlash('success', 'Votre message a bien été envoyé. Nous vous répondrons dans les plus brefs délais.');
 

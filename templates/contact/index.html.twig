@@ -1,6 +1,7 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}Contact{% endblock %}
+{% block meta_description %}Contactez l'équipe EventHub pour toute question sur nos événements, réservations ou partenariats.{% endblock %}
 
 {% block body %}
     <div class="container py-5">
@@ -47,6 +48,7 @@
                         {{ form_row(contactForm.email) }}
                         {{ form_row(contactForm.subject) }}
                         {{ form_row(contactForm.message) }}
+                        {{ form_widget(contactForm.website) }}
                         <div class="d-grid mt-3">
                             <button type="submit" class="btn btn-eh-primary btn-lg">
                                 <i class="bi bi-send me-2"></i>Envoyer le message

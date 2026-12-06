@@ -1,8 +1,15 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}Accueil{% endblock %}
+{% block meta_description %}Découvrez et réservez les meilleurs événements en Tunisie : sport, technologie, culture, intervenants vérifiés et avis authentiques sur EventHub.{% endblock %}
 
 {% block body %}
+    {% set categoryLabels = {
+        'Technology': 'Technologie',
+        'Sport': 'Sport',
+        'Culture': 'Culture'
+    } %}
+
     {# Hero Editorial Section #}
     <section class="hero-eventhub py-5">
         <div class="container py-lg-5">
@@ -19,7 +26,7 @@
                         Trouvez des événements extraordinaires, connectez-vous avec votre communauté et vivez des moments qui comptent.
                     </p>
 
-                    <form method="get" action="{{ path('app_catalogue') }}" class="hero-glass-panel p-2 p-md-3 mb-4">
+                    <form method="get" action="{{ path('app_catalogue') }}" class="hero-glass-panel p-2 p-md-3 mb-4" data-no-loading="1">
                         <div class="row g-2 align-items-center">
                             <div class="col-md-5">
                                 <input type="search" name="search" class="form-control border-0 bg-white bg-opacity-10 text-white hero-search-input" placeholder="Rechercher un événement...">
@@ -28,7 +35,9 @@
                                 <select name="category" class="form-select border-0 bg-white bg-opacity-10 text-white hero-search-select">
                                     <option value="" class="text-dark">Toutes catégories</option>
                                     {% for category in categories %}
-                                        <option value="{{ category.id }}" class="text-dark">{{ category.name }}</option>
+                                        <option value="{{ category.id }}" class="text-dark">
+                                            {{ categoryLabels[category.name]|default(category.name) }}
+                                        </option>
                                     {% endfor %}
                                 </select>
                             </div>
@@ -74,12 +83,12 @@
                                 <div class="small text-white-50">Catégories</div>
                             </div>
                             <div class="col-4">
-                                <div class="fw-bold fs-5 text-eh-cyan">{{ upcomingEvents|length }}+</div>
+                                <div class="fw-bold fs-5 text-eh-cyan">{{ upcomingCount }}</div>
                                 <div class="small text-white-50">À venir</div>
                             </div>
                             <div class="col-4">
-                                <div class="fw-bold fs-5 text-warning">100%</div>
-                                <div class="small text-white-50">Sécurisé</div>
+                                <div class="fw-bold fs-5 text-warning">{{ speakersCount }}</div>
+                                <div class="small text-white-50">Intervenants</div>
                             </div>
                         </div>
                     </div>
@@ -89,19 +98,26 @@
     </section>
 
     {# Événements à la une (Layout éditorial asymétrique) #}
-    {% if featuredEvents is not empty %}
-        <section class="py-5">
-            <div class="container">
-                <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
-                    <div>
-                        <span class="text-eh-primary fw-semibold small text-uppercase">À ne pas manquer</span>
-                        <h2 class="h2 fw-bold mb-0">Événements qui valent le détour</h2>
-                    </div>
-                    <a href="{{ path('app_catalogue') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
-                        Tout voir <i class="bi bi-arrow-right ms-1"></i>
-                    </a>
+    <section class="py-5">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+                <div>
+                    <span class="text-eh-primary fw-semibold small text-uppercase">À ne pas manquer</span>
+                    <h2 class="h2 fw-bold mb-0">Événements qui valent le détour</h2>
                 </div>
+                <a href="{{ path('app_catalogue') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                    Tout voir <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
 
+            {% if featuredEvents is empty %}
+                {% include 'partials/_empty_state.html.twig' with {
+                    title: 'Aucun événement à venir',
+                    message: 'Revenez bientôt pour découvrir nos prochains rendez-vous.',
+                    ctaUrl: path('app_catalogue'),
+                    ctaLabel: 'Explorer le catalogue'
+                } %}
+            {% else %}
                 {% set mainEvent = featuredEvents|first %}
                 {% set sideEvents = featuredEvents|slice(1, 2) %}
 
@@ -118,9 +134,10 @@
                             <div class="card-body p-4 d-flex flex-column">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     {% if mainEvent.category %}
-                                        <span class="badge bg-eh-soft rounded-pill px-3 py-2">{{ mainEvent.category.name }}</span>
+                                        <span class="badge bg-eh-soft rounded-pill px-3 py-2">
+                                            {{ categoryLabels[mainEvent.category.name]|default(mainEvent.category.name) }}
+                                        </span>
                                     {% endif %}
-                                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">{{ mainEvent.status }}</span>
                                 </div>
                                 <h3 class="h3 fw-bold mb-2">{{ mainEvent.title }}</h3>
                                 <p class="text-muted mb-4">{{ mainEvent.description|length > 160 ? mainEvent.description|slice(0, 160) ~ '…' : mainEvent.description }}</p>
@@ -159,7 +176,9 @@
                                         <div class="col-sm-7">
                                             <div class="card-body d-flex flex-column h-100 p-3">
                                                 {% if event.category %}
-                                                    <span class="badge bg-eh-soft rounded-pill align-self-start mb-2">{{ event.category.name }}</span>
+                                                    <span class="badge bg-eh-soft rounded-pill align-self-start mb-2">
+                                                        {{ categoryLabels[event.category.name]|default(event.category.name) }}
+                                                    </span>
                                                 {% endif %}
                                                 <h4 class="h6 fw-bold mb-1">{{ event.title }}</h4>
                                                 <p class="small text-muted mb-2">
@@ -178,9 +197,9 @@
                         </div>
                     {% endif %}
                 </div>
-            </div>
-        </section>
-    {% endif %}
+            {% endif %}
+        </div>
+    </section>
 
     {# Catégories #}
     <section class="py-4">
@@ -200,7 +219,7 @@
                                 <div class="mb-2 text-eh-primary fs-2">
                                     <i class="bi bi-bookmark-star-fill"></i>
                                 </div>
-                                <h3 class="h6 fw-bold mb-1">{{ category.name }}</h3>
+                                <h3 class="h6 fw-bold mb-1">{{ categoryLabels[category.name]|default(category.name) }}</h3>
                                 {% if category.description %}
                                     <p class="small text-muted mb-0">{{ category.description }}</p>
                                 {% endif %}
@@ -209,32 +228,31 @@
                     </div>
                 {% else %}
                     <div class="col-12">
-                        <p class="text-muted">Aucune catégorie disponible pour le moment.</p>
+                        {% include 'partials/_empty_state.html.twig' with {
+                            icon: 'bi-tags',
+                            title: 'Aucune catégorie',
+                            message: 'Aucune catégorie disponible pour le moment.'
+                        } %}
                     </div>
                 {% endfor %}
             </div>
         </div>
     </section>
 
-    {# Prochains événements #}
-    <section class="py-5">
-        <div class="container">
-            <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
-                <div>
-                    <span class="text-eh-primary fw-semibold small text-uppercase">Agenda</span>
-                    <h2 class="h2 fw-bold mb-0">Prochains événements</h2>
+    {# Prochains événements (uniquement les événements suivants sans doublon) #}
+    {% if upcomingEvents is not empty %}
+        <section class="py-5">
+            <div class="container">
+                <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+                    <div>
+                        <span class="text-eh-primary fw-semibold small text-uppercase">Agenda</span>
+                        <h2 class="h2 fw-bold mb-0">Autres événements à venir</h2>
+                    </div>
+                    <a href="{{ path('app_catalogue', {sort: 'date_asc'}) }}" class="btn btn-eh-primary btn-sm rounded-pill px-3">
+                        Voir le calendrier <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
                 </div>
-                <a href="{{ path('app_catalogue', {sort: 'date_asc'}) }}" class="btn btn-eh-primary btn-sm rounded-pill px-3">
-                    Voir le calendrier <i class="bi bi-arrow-right ms-1"></i>
-                </a>
-            </div>
 
-            {% if upcomingEvents is empty %}
-                <div class="card border-0 shadow-sm rounded-4 text-center py-5">
-                    <p class="mb-2 text-muted">Aucun événement à venir pour le moment.</p>
-                    <div><a href="{{ path('app_catalogue') }}" class="btn btn-eh-primary btn-sm">Parcourir le catalogue</a></div>
-                </div>
-            {% else %}
                 <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
                     {% for event in upcomingEvents %}
                         <div class="col">
@@ -242,9 +260,9 @@
                         </div>
                     {% endfor %}
                 </div>
-            {% endif %}
-        </div>
-    </section>
+            </div>
+        </section>
+    {% endif %}
 
     {# Pourquoi EventHub ? #}
     <section class="py-5">

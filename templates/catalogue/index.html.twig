@@ -1,8 +1,14 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}Catalogue des événements{% endblock %}
+{% block meta_description %}Parcourez tous les événements à venir sur EventHub : filtrez par catégorie, mot-clé, date ou prix.{% endblock %}
 
 {% block body %}
+    {% set categoryLabels = {
+        'Technology': 'Technologie',
+        'Sport': 'Sport',
+        'Culture': 'Culture'
+    } %}
     <div class="container py-5">
         <div class="text-center mb-4">
             <h1 class="display-6 fw-bold mb-2">Découvrez nos événements</h1>
@@ -20,7 +26,7 @@
             {% for category in categories %}
                 <a href="{{ path('app_catalogue', {category: category.id, search: search, sort: sort}) }}"
                    class="filter-pill-eh bg-body text-body {{ selectedCategory == category.id ? 'active' : '' }}">
-                    <i class="bi bi-bookmark-star"></i> {{ category.name }}
+                    <i class="bi bi-bookmark-star"></i> {{ categoryLabels[category.name]|default(category.name) }}
                 </a>
             {% endfor %}
         </div>
@@ -49,7 +55,7 @@
                         <option value="">Toutes les catégories</option>
                         {% for category in categories %}
                             <option value="{{ category.id }}" {{ selectedCategory == category.id ? 'selected' : '' }}>
-                                {{ category.name }}
+                                {{ categoryLabels[category.name]|default(category.name) }}
                             </option>
                         {% endfor %}
                     </select>
@@ -101,14 +107,13 @@
         </div>
 
         {% if events is empty %}
-            <div class="card border-0 shadow-sm rounded-4 text-center py-5 px-3">
-                <i class="bi bi-calendar-x display-4 text-muted mb-3"></i>
-                <h3 class="h5 fw-bold">Aucun événement trouvé</h3>
-                <p class="text-muted mb-3">Essayez de modifier votre recherche ou vos filtres.</p>
-                <div>
-                    <a href="{{ path('app_catalogue') }}" class="btn btn-eh-primary btn-sm">Réinitialiser les filtres</a>
-                </div>
-            </div>
+            {% include 'partials/_empty_state.html.twig' with {
+                icon: 'bi-calendar-x',
+                title: 'Aucun événement trouvé',
+                message: 'Essayez de modifier votre recherche ou vos filtres.',
+                ctaUrl: path('app_catalogue'),
+                ctaLabel: 'Réinitialiser les filtres'
+            } %}
         {% else %}
             <div id="catalogueGrid" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
                 {% for event in events %}

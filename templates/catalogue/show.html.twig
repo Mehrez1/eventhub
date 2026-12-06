@@ -1,8 +1,15 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}{{ event.title }}{% endblock %}
+{% block meta_description %}{{ event.description|length > 155 ? event.description|slice(0, 155) ~ '…' : event.description }}{% endblock %}
 
 {% block body %}
+    {% set categoryLabels = {
+        'Technology': 'Technologie',
+        'Sport': 'Sport',
+        'Culture': 'Culture'
+    } %}
+
     <div class="container py-4 py-lg-5">
         <div class="mb-3">
             <a href="{{ path('app_catalogue') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
@@ -30,15 +37,13 @@
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                     {% if event.category %}
                         <span class="badge bg-eh-soft rounded-pill px-3 py-2">
-                            <i class="bi bi-tag me-1"></i>{{ event.category.name }}
+                            <i class="bi bi-tag me-1"></i>{{ categoryLabels[event.category.name]|default(event.category.name) }}
                         </span>
                     {% endif %}
-                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2">
-                        {{ event.status }}
-                    </span>
                     {% if averageRating is not null %}
                         <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-3 py-2">
-                            ★ {{ averageRating }}/5 ({{ reviews|length }} avis)
+                            {% for i in 1..5 %}{{ i <= averageRating|round ? '★' : '☆' }}{% endfor %}
+                            {{ averageRating }}/5 ({{ reviews|length }} avis)
                         </span>
                     {% endif %}
                 </div>
@@ -79,13 +84,15 @@
                                                 height="60"
                                             >
                                         {% else %}
-                                            <div class="rounded-circle bg-eh-soft d-flex align-items-center justify-content-center fw-bold fs-5 flex-shrink-0" style="width: 60px; height: 60px;">
-                                                {{ speaker.name|slice(0, 1)|upper }}
+                                            <div class="rounded-circle bg-eh-soft d-flex align-items-center justify-content-center fw-bold fs-4 flex-shrink-0" style="width: 60px; height: 60px;">
+                                                <i class="bi bi-person-fill"></i>
                                             </div>
                                         {% endif %}
                                         <div>
                                             <h3 class="h6 fw-bold mb-1">{{ speaker.name }}</h3>
-                                            <p class="small text-muted mb-0">{{ speaker.bio }}</p>
+                                            <p class="small text-muted mb-0">
+                                                {{ speaker.bio|length > 130 ? speaker.bio|slice(0, 130) ~ '…' : speaker.bio }}
+                                            </p>
                                         </div>
                                     </div>
                                 </div>
@@ -102,7 +109,9 @@
                         </h2>
                         {% if averageRating is not null %}
                             <span class="fw-bold text-warning">
-                                ★ {{ averageRating }}/5 <span class="text-muted fw-normal small">({{ reviews|length }} avis)</span>
+                                {% for i in 1..5 %}{{ i <= averageRating|round ? '★' : '☆' }}{% endfor %}
+                                {{ averageRating }}/5
+                                <span class="text-muted fw-normal small">({{ reviews|length }} avis)</span>
                             </span>
                         {% endif %}
                     </div>
@@ -114,6 +123,9 @@
                                 {{ form_start(reviewForm) }}
                                     {{ form_row(reviewForm.rating) }}
                                     {{ form_row(reviewForm.comment) }}
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <small id="reviewCharCount" class="text-muted">0 / 1000 caractères</small>
+                                    </div>
                                     <button type="submit" class="btn btn-eh-primary">
                                         <i class="bi bi-send me-1"></i>Publier mon avis
                                     </button>
@@ -121,13 +133,13 @@
                             </div>
                         {% elseif existingReview %}
                             <div class="alert alert-info mb-4">
+                                <i class="bi bi-check-circle me-1"></i>
                                 Vous avez déjà publié un avis pour cet événement ({{ existingReview.rating }}/5).
                             </div>
                         {% endif %}
                     {% else %}
                         <div class="alert alert-light border mb-4">
-                            <a href="{{ path('app_login') }}" class="fw-semibold text-eh-primary text-decoration-none">Connectez-vous</a>
-                            pour laisser un avis.
+                            <a href="{{ path('app_login') }}" class="fw-semibold text-eh-primary text-decoration-none">Connectez-vous pour laisser un avis</a>.
                         </div>
                     {% endif %}
 
@@ -203,4 +215,23 @@
             </div>
         </div>
     </div>
+{% endblock %}
+
+{% block body_javascripts %}
+    <script>
+        (function () {
+            const textarea = document.getElementById('review_comment');
+            const counter = document.getElementById('reviewCharCount');
+            if (!textarea || !counter) return;
+
+            const updateCount = () => {
+                const len = textarea.value.length;
+                counter.textContent = len + ' / 1000 caractères';
+                counter.classList.toggle('text-danger', len > 950);
+            };
+
+            updateCount();
+            textarea.addEventListener('input', updateCount);
+        })();
+    </script>
 {% endblock %}

@@ -3,16 +3,21 @@
         <div class="row gy-4 pb-4 border-bottom border-secondary border-opacity-25">
             <div class="col-lg-4">
                 <a href="{{ path('app_home') }}" class="text-white text-decoration-none fw-bold fs-5 d-inline-flex align-items-center gap-2 mb-2">
-                    <i class="bi bi-ticket-perforated-fill text-warning"></i>
-                    <span>EventHub</span>
+                    <span class="eh-brand-badge">
+                        <i class="bi bi-ticket-perforated-fill"></i>
+                    </span>
+                    <span>Event<span class="text-eh-cyan">Hub</span></span>
                 </a>
                 <p class="text-secondary small mb-3">
-                    La plateforme dédiée à la découverte, l'exploration et la réservation d'événements inoubliables.
+                    La plateforme dédiée à la découverte, l'exploration et la réservation d'événements.
                 </p>
-                <div class="d-flex gap-3">
-                    <a href="{{ path('app_catalogue') }}" class="text-secondary fs-5" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
-                    <a href="{{ path('app_catalogue') }}" class="text-secondary fs-5" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
-                    <a href="{{ path('app_catalogue') }}" class="text-secondary fs-5" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+                <div class="d-flex flex-wrap gap-3 small">
+                    <a href="{{ path('app_catalogue') }}" class="text-secondary text-decoration-none">
+                        <i class="bi bi-calendar-event me-1"></i>Événements
+                    </a>
+                    <a href="{{ path('app_contact') }}" class="text-secondary text-decoration-none">
+                        <i class="bi bi-envelope me-1"></i>Support
+                    </a>
                 </div>
             </div>
 
@@ -26,10 +31,13 @@
             </div>
 
             <div class="col-6 col-lg-3">
-                <h6 class="fw-bold text-white mb-3">Compte & Support</h6>
+                <h6 class="fw-bold text-white mb-3">Compte &amp; Support</h6>
                 <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
                     {% if app.user %}
                         <li><a href="{{ path('app_profile') }}" class="text-secondary text-decoration-none">Mon profil</a></li>
+                        {% if has_path('/mes-reservations') %}
+                            <li><a href="/mes-reservations" class="text-secondary text-decoration-none">Mes réservations</a></li>
+                        {% endif %}
                     {% else %}
                         <li><a href="{{ path('app_login') }}" class="text-secondary text-decoration-none">Connexion</a></li>
                         <li><a href="{{ path('app_register') }}" class="text-secondary text-decoration-none">Inscription</a></li>
@@ -39,7 +47,7 @@
             </div>
 
             <div class="col-lg-3">
-                <h6 class="fw-bold text-white mb-3">Sécurité & Confiance</h6>
+                <h6 class="fw-bold text-white mb-3">Sécurité &amp; Confiance</h6>
                 <p class="small text-secondary mb-0">
                     Paiements et réservations sécurisés, intervenants vérifiés et avis modérés.
                 </p>
@@ -48,7 +56,7 @@
 
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center pt-3 gap-2">
             <span class="text-secondary small">&copy; {{ "now"|date("Y") }} EventHub. Tous droits réservés.</span>
-            <span class="text-secondary small">Propulsé par Symfony 6.4 &amp; Bootstrap 5</span>
+            <a href="{{ path('app_contact') }}" class="text-secondary text-decoration-none small">Signaler un problème</a>
         </div>
     </div>
 </footer>

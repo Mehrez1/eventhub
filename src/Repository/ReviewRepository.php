@@ -61,7 +61,7 @@ class ReviewRepository extends ServiceEntityRepository
             ->getOneOrNullResult();
     }
 
-    public function adminListQuery(?string $visibility = null): QueryBuilder
+    public function adminListQuery(?string $visibility = null, ?int $eventId = null, ?int $rating = null): QueryBuilder
     {
         $qb = $this->createQueryBuilder('r')
             ->innerJoin('r.user', 'u')
@@ -73,6 +73,14 @@ class ReviewRepository extends ServiceEntityRepository
             $qb->andWhere('r.isVisible = :visible')->setParameter('visible', true);
         } elseif ($visibility === 'hidden') {
             $qb->andWhere('r.isVisible = :visible')->setParameter('visible', false);
+        }
+
+        if ($eventId !== null && $eventId > 0) {
+            $qb->andWhere('e.id = :eventId')->setParameter('eventId', $eventId);
+        }
+
+        if ($rating !== null && $rating >= 1 && $rating <= 5) {
+            $qb->andWhere('r.rating = :rating')->setParameter('rating', $rating);
         }
 
         return $qb;

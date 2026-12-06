@@ -49,6 +49,17 @@ class ContactType extends AbstractType
                     'maxlength' => 2000,
                     'placeholder' => 'Décrivez votre demande (10 à 2000 caractères)...',
                 ],
+            ])
+            ->add('website', TextType::class, [
+                'mapped' => false,
+                'required' => false,
+                'label' => false,
+                'attr' => [
+                    'tabindex' => '-1',
+                    'autocomplete' => 'off',
+                    'class' => 'd-none',
+                    'aria-hidden' => 'true',
+                ],
             ]);
     }
 }

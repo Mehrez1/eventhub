@@ -3,6 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content="{% block meta_description %}EventHub — Découvrez et réservez des événements : concerts, conférences, tournois sportifs et expositions culturelles.{% endblock %}">
         <title>{% block title %}EventHub{% endblock %} | EventHub</title>
         <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>🎟️</text></svg>">
 
@@ -124,6 +125,29 @@
 
                 init3DTilt();
                 document.addEventListener('turbo:load', init3DTilt);
+
+                // État de chargement sur les boutons d'envoi (anti-double-clic)
+                document.addEventListener('submit', (event) => {
+                    const form = event.target;
+                    if (!form || form.dataset.noLoading) {
+                        return;
+                    }
+                    const submitBtns = form.querySelectorAll('button[type="submit"], input[type="submit"]');
+                    submitBtns.forEach((btn) => {
+                        if (btn.disabled) {
+                            return;
+                        }
+                        btn.disabled = true;
+                        if (btn.tagName === 'BUTTON') {
+                            const spinner = document.createElement('span');
+                            spinner.className = 'spinner-border spinner-border-sm me-2';
+                            spinner.setAttribute('role', 'status');
+                            spinner.setAttribute('aria-hidden', 'true');
+                            btn.textContent = 'Envoi en cours...';
+                            btn.prepend(spinner);
+                        }
+                    });
+                });
             })();
         </script>
         {% block body_javascripts %}{% endblock %}
