@@ -4,15 +4,23 @@
     --eh-primary-light: #ede9fe;
     --eh-bg: #f7f7fc;
     --eh-text: #1e1b4b;
+    --eh-card-border: #ececf5;
+}
+
+[data-bs-theme="dark"] {
+    --eh-bg: #0f172a;
+    --eh-text: #f1f5f9;
+    --eh-primary-light: rgba(124, 58, 237, 0.22);
+    --eh-card-border: #1e293b;
 }
 
 body {
     background-color: var(--eh-bg);
-    color: #1f2937;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 main {
@@ -21,12 +29,14 @@ main {
 
 .navbar-eventhub {
     background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 100%);
+    backdrop-filter: blur(8px);
 }
 
 .btn-eh-primary {
     background-color: var(--eh-primary);
     border-color: var(--eh-primary);
     color: #fff;
+    transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-eh-primary:hover,
@@ -34,15 +44,25 @@ main {
     background-color: var(--eh-primary-dark);
     border-color: var(--eh-primary-dark);
     color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(109, 40, 217, 0.25);
 }
 
 .text-eh-primary {
     color: var(--eh-primary) !important;
 }
 
+[data-bs-theme="dark"] .text-eh-primary {
+    color: #a78bfa !important;
+}
+
 .bg-eh-soft {
     background-color: var(--eh-primary-light);
     color: var(--eh-primary);
+}
+
+[data-bs-theme="dark"] .bg-eh-soft {
+    color: #c4b5fd;
 }
 
 .hero-eventhub {
@@ -51,36 +71,115 @@ main {
 }
 
 .event-card-eh {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    border: 1px solid #ececf5;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    border: 1px solid var(--eh-card-border);
     border-radius: 1rem;
     overflow: hidden;
 }
 
 .event-card-eh:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 28px rgba(109, 40, 217, 0.12) !important;
+    transform: translateY(-6px);
+    box-shadow: 0 16px 32px rgba(109, 40, 217, 0.14) !important;
+    border-color: rgba(109, 40, 217, 0.35);
 }
 
 .event-card-img {
-    height: 200px;
+    height: 210px;
     object-fit: cover;
     width: 100%;
+    transition: transform 0.4s ease;
+}
+
+.event-card-eh:hover .event-card-img {
+    transform: scale(1.04);
 }
 
 .event-card-placeholder {
-    height: 200px;
+    height: 210px;
     background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
     color: var(--eh-primary);
 }
 
+[data-bs-theme="dark"] .event-card-placeholder {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+    color: #c4b5fd;
+}
+
 .category-card-eh {
-    transition: transform 0.2s ease, border-color 0.2s ease;
-    border: 1px solid #ececf5;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid var(--eh-card-border);
     border-radius: 1rem;
 }
 
 .category-card-eh:hover {
-    transform: translateY(-3px);
+    transform: translateY(-4px);
     border-color: var(--eh-primary);
+    box-shadow: 0 10px 24px rgba(109, 40, 217, 0.12) !important;
+}
+
+.filter-pill-eh {
+    border: 1px solid var(--eh-card-border);
+    border-radius: 999px;
+    padding: 0.45rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.filter-pill-eh:hover {
+    border-color: var(--eh-primary);
+    transform: translateY(-1px);
+}
+
+.filter-pill-eh.active {
+    background-color: var(--eh-primary);
+    border-color: var(--eh-primary);
+    color: #fff !important;
+}
+
+[data-bs-theme="dark"] .bg-white {
+    background-color: #1e293b !important;
+}
+
+[data-bs-theme="dark"] .text-dark {
+    color: #f1f5f9 !important;
+}
+
+[data-bs-theme="dark"] .card {
+    background-color: #1e293b;
+    border-color: #334155;
+}
+
+@keyframes ehFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.eh-fade-in {
+    animation: ehFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#backToTop {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 1030;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.2s ease;
+}
+
+#backToTop.show {
+    opacity: 1;
+    visibility: visible;
 }

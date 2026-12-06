@@ -29,6 +29,11 @@
             </ul>
 
             <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                <li class="nav-item">
+                    <button id="themeToggle" type="button" class="btn btn-outline-light btn-sm rounded-circle" aria-label="Changer le thème" style="width: 34px; height: 34px;">
+                        <i id="themeIcon" class="bi bi-moon-stars-fill"></i>
+                    </button>
+                </li>
                 {% if app.user %}
                     {% if is_granted('ROLE_ADMIN') %}
                         <li class="nav-item">

@@ -1,10 +1,17 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-bs-theme="light">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}EventHub{% endblock %} | EventHub</title>
         <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>🎟️</text></svg>">
+
+        <script>
+            (function () {
+                const theme = localStorage.getItem('eh-theme') || 'light';
+                document.documentElement.setAttribute('data-bs-theme', theme);
+            })();
+        </script>
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +28,7 @@
     <body>
         {% include 'partials/_navbar.html.twig' %}
 
-        <main>
+        <main class="eh-fade-in">
             <div class="container mt-3">
                 {% include 'partials/_flash_messages.html.twig' %}
             </div>
@@ -29,6 +36,10 @@
         </main>
 
         {% include 'partials/_footer.html.twig' %}
+
+        <button id="backToTop" type="button" class="btn btn-eh-primary rounded-circle shadow" aria-label="Haut de page" style="width: 44px; height: 44px;">
+            <i class="bi bi-arrow-up"></i>
+        </button>
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
         {% block body_javascripts %}{% endblock %}
