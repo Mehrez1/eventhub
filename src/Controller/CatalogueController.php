@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\Event;
+use App\Repository\EventRepository;
+use App\Repository\CategoryRepository;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Routing\Attribute\Route;
+use Knp\Component\Pager\PaginatorInterface;
+
+final class CatalogueController extends AbstractController
+{
+    #[Route('/catalogue', name: 'app_catalogue')]
+    public function index(
+        EventRepository $eventRepository,
+        CategoryRepository $categoryRepository,
+        Request $request,
+        PaginatorInterface $paginator
+    ): Response {
+        // Recherche par titre
+        $search = $request->query->get('search', '');
+
+        // Filtrage par catégorie
+        $categoryId = $request->query->get('category', '');
+
+        // Tri des événements
+        $sort = $request->query->get('sort', '');
+
+        $qb = $eventRepository->createQueryBuilder('e');
+
+        if ($search !== '') {
+            $qb->andWhere('e.title LIKE :search')
+               ->setParameter('search', '%' . $search . '%');
+        }
+
+        if ($categoryId !== '') {
+            $qb->andWhere('e.category = :category')
+               ->setParameter('category', $categoryId);
+        }
+
+        // Options de tri
+        switch ($sort) {
+            case 'date_asc':
+                $qb->orderBy('e.startDate', 'ASC');
+                break;
+
+            case 'date_desc':
+                $qb->orderBy('e.startDate', 'DESC');
+                break;
+
+            case 'price_asc':
+                $qb->orderBy('e.basePrice', 'ASC');
+                break;
+
+            case 'price_desc':
+                $qb->orderBy('e.basePrice', 'DESC');
+                break;
+        }
+
+        $events = $paginator->paginate(
+            $qb,
+            $request->query->getInt('page', 1),
+            6,
+            [
+                'sortFieldParameterName' => 'knp_sort',
+            ]
+        );
+
+        $categories = $categoryRepository->findAll();
+        $totalEvents = $events->getTotalItemCount();
+
+        return $this->render('catalogue/index.html.twig', [
+            'events' => $events,
+            'categories' => $categories,
+            'search' => $search,
+            'selectedCategory' => $categoryId,
+            'sort' => $sort,
+            'totalEvents' => $totalEvents,
+        ]);
+    }
+
+    // Détail d'un événement
+    #[Route('/catalogue/{id}', name: 'app_catalogue_show', requirements: ['id' => '\d+'])]
+    public function show(Event $event): Response
+    {
+        return $this->render('catalogue/show.html.twig', [
+            'event' => $event,
+        ]);
+    }
+}

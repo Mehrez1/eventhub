@@ -1,0 +1,149 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Ajouter un événement{% endblock %}
+
+{% block body %}
+
+<style>
+    .event-form-page {
+        min-height: 100vh;
+        background: #f7f7fc;
+        padding: 45px 20px;
+        font-family: Arial, sans-serif;
+    }
+
+    .event-form-page .form-container {
+        max-width: 850px;
+        margin: auto;
+    }
+
+    .event-form-page .page-title {
+        color: #252747;
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .event-form-page .page-subtitle {
+        color: #777b91;
+        margin-bottom: 30px;
+    }
+
+    .event-form-page .form-card {
+        background: white;
+        border: 1px solid #ededf4;
+        border-radius: 17px;
+        padding: 32px;
+        box-shadow: 0 5px 22px rgba(35, 35, 80, .06);
+    }
+
+    .event-form-page label {
+        display: block;
+        color: #30334f;
+        font-weight: 600;
+        margin-bottom: 9px;
+    }
+
+    .event-form-page input:not([type="checkbox"]):not([type="radio"]),
+    .event-form-page select,
+    .event-form-page textarea {
+        width: 100%;
+        padding: 11px 13px;
+        border: 1px solid #e2e3ee;
+        border-radius: 9px;
+        background: white;
+        color: #30334f;
+        margin-bottom: 17px;
+        font-size: 14px;
+    }
+
+    .event-form-page input:focus,
+    .event-form-page select:focus,
+    .event-form-page textarea:focus {
+        outline: none;
+        border-color: #7668d8;
+        box-shadow: 0 0 0 3px rgba(118, 104, 216, .12);
+    }
+
+    .event-form-page textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .event-form-page input[type="file"] {
+        padding: 10px;
+        background: #f8f8fd;
+    }
+
+    .event-form-page .btn {
+        display: inline-block;
+        background: #6558c9;
+        color: white;
+        border: none;
+        border-radius: 9px;
+        padding: 12px 22px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .event-form-page .btn:hover {
+        background: #5145ad;
+    }
+
+    .event-form-page .back-link {
+        display: inline-block;
+        color: #6558c9;
+        text-decoration: none;
+        font-weight: 600;
+        margin-top: 23px;
+    }
+
+    .event-form-page .back-link:hover {
+        color: #5145ad;
+    }
+
+    .event-form-page .form-error-message {
+        color: #dc3545;
+        font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+        .event-form-page {
+            padding: 25px 12px;
+        }
+
+        .event-form-page .form-card {
+            padding: 20px;
+        }
+
+        .event-form-page .page-title {
+            font-size: 26px;
+        }
+    }
+</style>
+
+<div class="event-form-page">
+    <div class="form-container">
+
+        <h1 class="page-title">Ajouter un événement</h1>
+
+        <p class="page-subtitle">
+            Remplissez les informations pour créer un nouvel événement.
+        </p>
+
+        <div class="form-card">
+
+            {{ include('event/_form.html.twig') }}
+
+            <a href="{{ path('app_event_index') }}" class="back-link">
+                ← Retour à la liste des événements
+            </a>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

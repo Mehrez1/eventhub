@@ -1,0 +1,71 @@
+<div class="category-form">
+
+    {{ form_start(form) }}
+
+    <div class="category-form-fields">
+        {{ form_widget(form) }}
+    </div>
+
+    <button class="category-submit-btn">
+        {{ button_label|default('Save') }}
+    </button>
+
+    {{ form_end(form) }}
+
+</div>
+
+<style>
+    .category-form {
+        width: 100%;
+    }
+
+    .category-form-fields {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .category-form-fields label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .category-form-fields input,
+    .category-form-fields textarea,
+    .category-form-fields select {
+        width: 100%;
+        padding: 11px 13px;
+        border: 1px solid #d1d5db;
+        border-radius: 9px;
+        background: #fff;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    .category-form-fields input:focus,
+    .category-form-fields textarea:focus,
+    .category-form-fields select:focus {
+        outline: none;
+        border-color: #7c3aed;
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+    }
+
+    .category-submit-btn {
+        margin-top: 20px;
+        padding: 11px 24px;
+        border: none;
+        border-radius: 9px;
+        background: #6d28d9;
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .category-submit-btn:hover {
+        background: #5b21b6;
+    }
+</style>

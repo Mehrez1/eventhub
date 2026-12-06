@@ -1,0 +1,292 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des événements{% endblock %}
+
+{% block body %}
+
+<style>
+    .event-index-page {
+        min-height: 100vh;
+        background: #f7f7fc;
+        padding: 45px 20px;
+        font-family: Arial, sans-serif;
+    }
+
+    .event-index-page .page-container {
+        max-width: 1250px;
+        margin: auto;
+    }
+
+    .event-index-page .page-title {
+        color: #252747;
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .event-index-page .page-subtitle {
+        color: #777b91;
+        margin-bottom: 30px;
+    }
+
+    .event-index-page .table-card {
+        background: white;
+        border: 1px solid #ededf4;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 5px 22px rgba(35, 35, 80, .06);
+    }
+
+    .event-index-page .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .event-index-page table {
+        width: 100%;
+        min-width: 1050px;
+        border-collapse: collapse;
+    }
+
+    .event-index-page thead {
+        background: #f0eefb;
+    }
+
+    .event-index-page th {
+        color: #5146b8;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 16px 12px;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .event-index-page td {
+        padding: 15px 12px;
+        color: #62667a;
+        font-size: 14px;
+        border-bottom: 1px solid #eeeeF4;
+        vertical-align: middle;
+    }
+
+    .event-index-page tbody tr:hover {
+        background: #faf9ff;
+    }
+
+    .event-index-page .event-image {
+        width: 65px;
+        height: 55px;
+        object-fit: cover;
+        border-radius: 8px;
+        display: block;
+    }
+
+    .event-index-page .no-image {
+        width: 65px;
+        height: 55px;
+        border-radius: 8px;
+        background: #eeecfb;
+        color: #6558c9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        text-align: center;
+    }
+
+    .event-index-page .event-name {
+        color: #30334f;
+        font-weight: 700;
+    }
+
+    .event-index-page .status-badge {
+        display: inline-block;
+        background: #e3f7eb;
+        color: #21834a;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .event-index-page .actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .event-index-page .action-link {
+        display: inline-block;
+        text-decoration: none;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .event-index-page .show-link {
+        background: #eeecfb;
+        color: #5146b8;
+    }
+
+    .event-index-page .show-link:hover {
+        background: #dedaf8;
+    }
+
+    .event-index-page .edit-link {
+        background: #6558c9;
+        color: white;
+    }
+
+    .event-index-page .edit-link:hover {
+        background: #5145ad;
+        color: white;
+    }
+
+    .event-index-page .create-link {
+        display: inline-block;
+        background: #6558c9;
+        color: white;
+        text-decoration: none;
+        padding: 12px 20px;
+        border-radius: 9px;
+        font-weight: 600;
+        transition: background .2s ease;
+    }
+
+    .event-index-page .create-link:hover {
+        background: #5145ad;
+        color: white;
+    }
+
+    .event-index-page .empty-message {
+        text-align: center;
+        padding: 35px;
+        color: #777b91;
+    }
+
+    @media (max-width: 600px) {
+        .event-index-page {
+            padding: 25px 12px;
+        }
+
+        .event-index-page .page-title {
+            font-size: 25px;
+        }
+
+        .event-index-page .table-card {
+            padding: 14px;
+        }
+    }
+</style>
+
+<div class="event-index-page">
+    <div class="page-container">
+
+        <h1 class="page-title">Gestion des événements</h1>
+
+        <p class="page-subtitle">
+            Consultez et gérez les événements.
+        </p>
+
+        <div class="table-card">
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Titre</th>
+                            <th>Description</th>
+                            <th>Date de début</th>
+                            <th>Date de fin</th>
+                            <th>Image</th>
+                            <th>Statut</th>
+                            <th>Prix</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for event in events %}
+                        <tr>
+                            <td>{{ event.id }}</td>
+
+                            <td class="event-name">
+                                {{ event.title }}
+                            </td>
+
+                            <td>{{ event.description }}</td>
+
+                            <td>
+                                {{ event.startDate ? event.startDate|date('d/m/Y H:i') : '' }}
+                            </td>
+
+                            <td>
+                                {{ event.endDate ? event.endDate|date('d/m/Y H:i') : '' }}
+                            </td>
+
+                            <td>
+                                {% if event.image %}
+                                    <img
+                                        src="{{ asset('uploads/events/' ~ event.image) }}"
+                                        class="event-image"
+                                        alt="{{ event.title }}"
+                                    >
+                                {% else %}
+                                    <div class="no-image">
+                                        Sans image
+                                    </div>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <span class="status-badge">
+                                    {{ event.status }}
+                                </span>
+                            </td>
+
+                            <td>{{ event.basePrice }} DT</td>
+
+                            <td>
+                                <div class="actions">
+                                    <a
+                                        href="{{ path('app_event_show', {'id': event.id}) }}"
+                                        class="action-link show-link"
+                                    >
+                                        Afficher
+                                    </a>
+
+                                    <a
+                                        href="{{ path('app_event_edit', {'id': event.id}) }}"
+                                        class="action-link edit-link"
+                                    >
+                                        Modifier
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="9" class="empty-message">
+                                Aucun événement trouvé.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="margin-top: 25px;">
+                <a href="{{ path('app_event_new') }}" class="create-link">
+                    + Créer un événement
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
