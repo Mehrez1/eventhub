@@ -108,6 +108,9 @@ templates/            vues Twig
 migrations/           migrations de la base de données
 Déploiement
 
+- **URL de production** : https://eventhub-nnco.onrender.com
+- **Hébergeur** : Render (Docker) + base MySQL managée
+
 Le projet inclut une configuration Docker prête pour la production ([Dockerfile](Dockerfile), [docker/apache.conf](docker/apache.conf), [docker/entrypoint.sh](docker/entrypoint.sh) et [render.yaml](render.yaml)) compatible avec **Render** ou **Railway**.
 
 ### Variables d'environnement de production
