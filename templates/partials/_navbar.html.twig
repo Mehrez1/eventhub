@@ -1,67 +1,85 @@
-<nav class="navbar navbar-expand-lg navbar-dark navbar-eventhub shadow-sm sticky-top">
+{% set currentRoute = app.request.attributes.get('_route') %}
+
+<nav class="navbar navbar-expand-lg navbar-dark navbar-eventhub sticky-top">
     <div class="container">
-        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ path('app_home') }}">
-            <i class="bi bi-ticket-perforated-fill text-warning"></i>
-            <span>EventHub</span>
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2 me-lg-4" href="{{ path('app_home') }}">
+            <span class="eh-brand-badge">
+                <i class="bi bi-ticket-perforated-fill"></i>
+            </span>
+            <span class="fs-5">Event<span class="text-eh-cyan">Hub</span></span>
         </a>
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Menu">
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Menu">
             <span class="navbar-toggler-icon"></span>
         </button>
 
         <div class="collapse navbar-collapse" id="mainNavbar">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
                 <li class="nav-item">
-                    <a class="nav-link {{ app.request.attributes.get('_route') == 'app_home' ? 'active fw-semibold' : '' }}" href="{{ path('app_home') }}">
+                    <a class="nav-link eh-nav-pill {{ currentRoute == 'app_home' ? 'active' : '' }}" href="{{ path('app_home') }}">
                         <i class="bi bi-house-door me-1"></i>Accueil
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ app.request.attributes.get('_route') starts with 'app_catalogue' ? 'active fw-semibold' : '' }}" href="{{ path('app_catalogue') }}">
-                        <i class="bi bi-calendar-event me-1"></i>Catalogue
+                    <a class="nav-link eh-nav-pill {{ currentRoute starts with 'app_catalogue' ? 'active' : '' }}" href="{{ path('app_catalogue') }}">
+                        <i class="bi bi-compass me-1"></i>Catalogue
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ app.request.attributes.get('_route') == 'app_contact' ? 'active fw-semibold' : '' }}" href="{{ path('app_contact') }}">
+                    <a class="nav-link eh-nav-pill {{ currentRoute == 'app_contact' ? 'active' : '' }}" href="{{ path('app_contact') }}">
                         <i class="bi bi-envelope me-1"></i>Contact
                     </a>
                 </li>
             </ul>
 
-            <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+            <form method="get" action="{{ path('app_catalogue') }}" class="d-none d-xl-flex align-items-center eh-nav-search me-3">
+                <input type="search" name="search" placeholder="Rechercher..." aria-label="Rechercher un événement">
+                <button type="submit" class="btn btn-sm text-white-50 p-0 px-2 border-0" aria-label="Lancer la recherche">
+                    <i class="bi bi-search"></i>
+                </button>
+            </form>
+
+            <ul class="navbar-nav align-items-lg-center gap-2">
                 <li class="nav-item">
-                    <button id="themeToggle" type="button" class="btn btn-outline-light btn-sm rounded-circle" aria-label="Changer le thème" style="width: 34px; height: 34px;">
+                    <button id="themeToggle" type="button" class="eh-theme-btn" aria-label="Changer le thème" title="Mode clair / sombre">
                         <i id="themeIcon" class="bi bi-moon-stars-fill"></i>
                     </button>
                 </li>
+
                 {% if app.user %}
                     {% if is_granted('ROLE_ADMIN') %}
                         <li class="nav-item">
-                            <a class="btn btn-outline-warning btn-sm" href="{{ path('admin_dashboard') }}">
-                                <i class="bi bi-speedometer2 me-1"></i>Administration
+                            <a class="btn btn-outline-warning btn-sm rounded-pill px-3 fw-semibold" href="{{ path('admin_dashboard') }}">
+                                <i class="bi bi-speedometer2 me-1"></i>Admin
                             </a>
                         </li>
                     {% endif %}
 
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-1" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-person-circle"></i>
-                            <span>{{ app.user.firstName }}</span>
+                        <a class="nav-link dropdown-toggle eh-user-pill d-inline-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="eh-user-avatar">
+                                {{ app.user.firstName|slice(0, 1)|upper }}{{ app.user.lastName|slice(0, 1)|upper }}
+                            </span>
+                            <span class="small fw-semibold">{{ app.user.firstName }}</span>
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-3 mt-2">
+                            <li class="px-3 py-2 border-bottom">
+                                <div class="small fw-bold">{{ app.user.firstName }} {{ app.user.lastName }}</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">{{ app.user.email }}</div>
+                            </li>
                             <li>
-                                <a class="dropdown-item" href="{{ path('app_profile') }}">
-                                    <i class="bi bi-person me-2"></i>Mon profil
+                                <a class="dropdown-item py-2" href="{{ path('app_profile') }}">
+                                    <i class="bi bi-person me-2 text-eh-primary"></i>Mon profil
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item" href="{{ path('app_profile_password') }}">
-                                    <i class="bi bi-key me-2"></i>Mot de passe
+                                <a class="dropdown-item py-2" href="{{ path('app_profile_password') }}">
+                                    <i class="bi bi-key me-2 text-eh-primary"></i>Mot de passe
                                 </a>
                             </li>
-                            <li><hr class="dropdown-divider"></li>
+                            <li><hr class="dropdown-divider my-1"></li>
                             <li>
-                                <a class="dropdown-item text-danger" href="{{ path('app_logout') }}">
+                                <a class="dropdown-item py-2 text-danger" href="{{ path('app_logout') }}">
                                     <i class="bi bi-box-arrow-right me-2"></i>Déconnexion
                                 </a>
                             </li>
@@ -69,10 +87,10 @@
                     </li>
                 {% else %}
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ path('app_login') }}">Connexion</a>
+                        <a class="nav-link eh-nav-pill" href="{{ path('app_login') }}">Connexion</a>
                     </li>
                     <li class="nav-item">
-                        <a class="btn btn-light btn-sm fw-semibold text-eh-primary px-3" href="{{ path('app_register') }}">
+                        <a class="btn btn-eh-primary btn-sm rounded-pill px-3 fw-semibold" href="{{ path('app_register') }}">
                             Inscription
                         </a>
                     </li>

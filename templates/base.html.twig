@@ -86,6 +86,44 @@
                         nav.classList.toggle('scrolled', window.scrollY > 24);
                     }
                 });
+
+                const init3DTilt = () => {
+                    if (!window.matchMedia('(hover: hover)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                        return;
+                    }
+                    const cards = document.querySelectorAll('.eh-3d-hero-card, .event-card-eh, .category-card-eh');
+                    cards.forEach((card) => {
+                        if (card.dataset.tiltBound) return;
+                        card.dataset.tiltBound = '1';
+                        const isHero = card.classList.contains('eh-3d-hero-card');
+                        const maxTilt = isHero ? 12 : 6;
+
+                        card.addEventListener('mousemove', (e) => {
+                            const rect = card.getBoundingClientRect();
+                            const x = (e.clientX - rect.left) / rect.width;
+                            const y = (e.clientY - rect.top) / rect.height;
+                            const rotateY = (x - 0.5) * (maxTilt * 2);
+                            const rotateX = (0.5 - y) * (maxTilt * 2);
+
+                            card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+                            card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+                            if (isHero) {
+                                card.style.animation = 'none';
+                            }
+                            card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`;
+                        });
+
+                        card.addEventListener('mouseleave', () => {
+                            card.style.transform = '';
+                            if (isHero) {
+                                card.style.animation = '';
+                            }
+                        });
+                    });
+                };
+
+                init3DTilt();
+                document.addEventListener('turbo:load', init3DTilt);
             })();
         </script>
         {% block body_javascripts %}{% endblock %}

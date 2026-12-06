@@ -3,65 +3,185 @@
 {% block title %}Dashboard{% endblock %}
 
 {% block body %}
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
             <h1 class="h3 fw-bold mb-1">Dashboard administrateur</h1>
-            <p class="text-muted mb-0">Vue d'ensemble de l'activité EventHub</p>
+            <p class="text-muted mb-0">Vue d'ensemble en temps réel de la plateforme EventHub</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ path('app_event_new') }}" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-lg me-1"></i>Nouvel événement
+            </a>
+            <a href="{{ path('admin_speaker_new') }}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-mic me-1"></i>Nouvel intervenant
+            </a>
+            <a href="{{ path('admin_review_index') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-chat-square-quote me-1"></i>Modérer les avis
+            </a>
         </div>
     </div>
 
+    {# KPI Row #}
     <div class="row g-3 mb-4">
         <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="text-muted small mb-1">Clients inscrits</div>
-                    <div class="fs-2 fw-bold text-primary">{{ totalUsers }}</div>
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small fw-semibold mb-1">Clients inscrits</div>
+                        <div class="fs-2 fw-bold">{{ totalUsers }}</div>
+                        <div class="small text-success">+{{ newThisMonth }} ce mois-ci</div>
+                    </div>
+                    <div class="rounded-3 bg-primary-subtle text-primary p-3 fs-4">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
                 </div>
             </div>
         </div>
+
         <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="text-muted small mb-1">Comptes actifs</div>
-                    <div class="fs-2 fw-bold text-success">{{ activeUsers }}</div>
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small fw-semibold mb-1">Comptes actifs</div>
+                        <div class="fs-2 fw-bold text-success">{{ activeUsers }}</div>
+                        <div class="small text-danger">{{ inactiveUsers }} désactivé(s)</div>
+                    </div>
+                    <div class="rounded-3 bg-success-subtle text-success p-3 fs-4">
+                        <i class="bi bi-person-check-fill"></i>
+                    </div>
                 </div>
             </div>
         </div>
+
         <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="text-muted small mb-1">Comptes désactivés</div>
-                    <div class="fs-2 fw-bold text-danger">{{ inactiveUsers }}</div>
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small fw-semibold mb-1">Événements &amp; Speakers</div>
+                        <div class="fs-2 fw-bold text-info">{{ totalEvents }}</div>
+                        <div class="small text-muted">{{ totalSpeakers }} intervenant(s)</div>
+                    </div>
+                    <div class="rounded-3 bg-info-subtle text-info p-3 fs-4">
+                        <i class="bi bi-calendar-event-fill"></i>
+                    </div>
                 </div>
             </div>
         </div>
+
         <div class="col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="text-muted small mb-1">Nouveaux ce mois-ci</div>
-                    <div class="fs-2 fw-bold text-info">{{ newThisMonth }}</div>
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small fw-semibold mb-1">Avis &amp; Satisfaction</div>
+                        <div class="fs-2 fw-bold text-warning">
+                            {{ avgRating is not null ? avgRating ~ '/5' : '-' }}
+                        </div>
+                        <div class="small text-muted">{{ totalReviews }} avis au total</div>
+                    </div>
+                    <div class="rounded-3 bg-warning-subtle text-warning p-3 fs-4">
+                        <i class="bi bi-star-fill"></i>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="row g-4">
-        <div class="col-lg-8">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-white fw-semibold">Inscriptions par mois</div>
-                <div class="card-body">
+    {# Charts Row #}
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-transparent border-0 pt-4 px-4 fw-bold">
+                    <i class="bi bi-bar-chart-line text-primary me-2"></i>Inscriptions par mois
+                </div>
+                <div class="card-body px-4 pb-4">
                     <canvas id="registrationsChart"
                             data-labels="{{ monthLabels|json_encode }}"
                             data-values="{{ monthValues|json_encode }}"></canvas>
                 </div>
             </div>
         </div>
-        <div class="col-lg-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-white fw-semibold">Comptes actifs et désactivés</div>
-                <div class="card-body d-flex align-items-center justify-content-center">
+
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-transparent border-0 pt-4 px-4 fw-bold">
+                    <i class="bi bi-tags text-info me-2"></i>Événements / Catégorie
+                </div>
+                <div class="card-body d-flex align-items-center justify-content-center px-4 pb-4">
+                    <canvas id="categoriesChart"
+                            data-labels="{{ categoryLabels|json_encode }}"
+                            data-values="{{ categoryValues|json_encode }}"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-transparent border-0 pt-4 px-4 fw-bold">
+                    <i class="bi bi-pie-chart text-success me-2"></i>Statut des comptes
+                </div>
+                <div class="card-body d-flex align-items-center justify-content-center px-4 pb-4">
                     <canvas id="statusChart"
                             data-values="{{ [activeUsers, inactiveUsers]|json_encode }}"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Recent Activity Row #}
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                    <span class="fw-bold"><i class="bi bi-calendar3 text-primary me-2"></i>Prochains événements</span>
+                    <a href="{{ path('app_event_index') }}" class="btn btn-sm btn-outline-secondary">Tout voir</a>
+                </div>
+                <div class="card-body px-4 pb-4">
+                    <div class="list-group list-group-flush">
+                        {% for event in upcomingEvents %}
+                            <div class="list-group-item bg-transparent px-0 d-flex justify-content-between align-items-center gap-2">
+                                <div>
+                                    <div class="fw-semibold">{{ event.title }}</div>
+                                    <div class="small text-muted">
+                                        {{ event.startDate ? event.startDate|date('d/m/Y H:i') : '' }}
+                                        {% if event.venue %} · {{ event.venue.name }}{% endif %}
+                                    </div>
+                                </div>
+                                <span class="badge bg-primary-subtle text-primary rounded-pill">{{ event.basePrice }} DT</span>
+                            </div>
+                        {% else %}
+                            <p class="text-muted mb-0">Aucun événement à venir.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                    <span class="fw-bold"><i class="bi bi-chat-dots text-warning me-2"></i>Derniers avis</span>
+                    <a href="{{ path('admin_review_index') }}" class="btn btn-sm btn-outline-secondary">Modérer</a>
+                </div>
+                <div class="card-body px-4 pb-4">
+                    <div class="list-group list-group-flush">
+                        {% for review in recentReviews %}
+                            <div class="list-group-item bg-transparent px-0">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-semibold small">
+                                        {{ review.user.firstName }} {{ review.user.lastName }}
+                                        <span class="text-muted fw-normal">sur</span>
+                                        {{ review.event.title }}
+                                    </span>
+                                    <span class="badge {{ review.visible ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary' }}">
+                                        {{ review.rating }}/5 · {{ review.visible ? 'Visible' : 'Masqué' }}
+                                    </span>
+                                </div>
+                                <p class="small text-muted mb-0 text-truncate">{{ review.comment }}</p>
+                            </div>
+                        {% else %}
+                            <p class="text-muted mb-0">Aucun avis publié.</p>
+                        {% endfor %}
+                    </div>
                 </div>
             </div>
         </div>
@@ -79,10 +199,27 @@
                 datasets: [{
                     label: 'Nouveaux inscrits',
                     data: JSON.parse(reg.dataset.values),
-                    backgroundColor: '#6d28d9'
+                    backgroundColor: '#7c3aed',
+                    borderRadius: 6
                 }]
             },
-            options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+            options: {
+                responsive: true,
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+
+        const cat = document.getElementById('categoriesChart');
+        new Chart(cat, {
+            type: 'doughnut',
+            data: {
+                labels: JSON.parse(cat.dataset.labels),
+                datasets: [{
+                    data: JSON.parse(cat.dataset.values),
+                    backgroundColor: ['#7c3aed', '#06b6d4', '#f59e0b', '#10b981', '#ec4899']
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
         });
 
         const status = document.getElementById('statusChart');
@@ -92,9 +229,10 @@
                 labels: ['Actifs', 'Désactivés'],
                 datasets: [{
                     data: JSON.parse(status.dataset.values),
-                    backgroundColor: ['#2e9e5b', '#d64545']
+                    backgroundColor: ['#10b981', '#ef4444']
                 }]
-            }
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
         });
     </script>
 {% endblock %}
