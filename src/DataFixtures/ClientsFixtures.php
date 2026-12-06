@@ -32,6 +32,7 @@ class ClientsFixtures extends Fixture implements FixtureGroupInterface
                 ->setLastName($faker->lastName())
                 ->setPhone($faker->numerify('2# ### ###'))
                 ->setIsActive($faker->boolean(90))
+                ->setIsVerified(true)
                 ->setCreatedAt(\DateTimeImmutable::createFromMutable($faker->dateTimeBetween('-12 months')))
                 ->setPassword($password);
             $manager->persist($user);

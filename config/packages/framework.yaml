@@ -5,12 +5,13 @@ framework:
     http_method_override: false
     handle_all_throwables: true
 
-    # Enables session support. Note that the session will ONLY be started if you read or write from it.
-    # Remove or comment this section to explicitly disable session support.
+    # Sessions sécurisées : cookie HttpOnly, SameSite, Secure en HTTPS, 30 min
     session:
         handler_id: null
         cookie_secure: auto
+        cookie_httponly: true
         cookie_samesite: lax
+        gc_maxlifetime: 1800
 
     #esi: true
     #fragments: true
@@ -19,11 +20,6 @@ framework:
 
 when@test:
     framework:
-    secret: '%env(APP_SECRET)%'
-
-    session:
-        handler_id: null
-        cookie_secure: auto
-        cookie_httponly: true
-        cookie_samesite: lax
-        gc_maxlifetime: 1800
+        test: true
+        session:
+            storage_factory_id: session.storage.factory.mock_file
