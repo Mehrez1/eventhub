@@ -14,7 +14,3 @@ services:
         sync: false
       - key: MAILER_DSN
         value: null://null
-    disk:
-      name: eventhub-uploads
-      mountPath: /var/www/html/public/uploads
-      sizeGB: 1

@@ -1,6 +1,9 @@
 #!/bin/sh
 set -e
 
+export PORT="${PORT:-80}"
+sed -ri "s/^Listen 80$/Listen ${PORT}/" /etc/apache2/ports.conf
+
 mkdir -p /var/www/html/public/uploads/events /var/www/html/public/uploads/venues /var/www/html/public/uploads/speakers
 chown -R www-data:www-data /var/www/html/var /var/www/html/public/uploads
 
