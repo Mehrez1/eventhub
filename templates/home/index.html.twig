@@ -22,10 +22,10 @@
                     <form method="get" action="{{ path('app_catalogue') }}" class="hero-glass-panel p-2 p-md-3 mb-4">
                         <div class="row g-2 align-items-center">
                             <div class="col-md-5">
-                                <input type="search" name="search" class="form-control border-0 bg-white bg-opacity-10 text-white" placeholder="Rechercher un événement...">
+                                <input type="search" name="search" class="form-control border-0 bg-white bg-opacity-10 text-white hero-search-input" placeholder="Rechercher un événement...">
                             </div>
                             <div class="col-md-4">
-                                <select name="category" class="form-select border-0 bg-white bg-opacity-10 text-white">
+                                <select name="category" class="form-select border-0 bg-white bg-opacity-10 text-white hero-search-select">
                                     <option value="" class="text-dark">Toutes catégories</option>
                                     {% for category in categories %}
                                         <option value="{{ category.id }}" class="text-dark">{{ category.name }}</option>
