@@ -1,3 +1,86 @@
+:root {
+    --eh-primary: #6d28d9;
+    --eh-primary-dark: #5b21b6;
+    --eh-primary-light: #ede9fe;
+    --eh-bg: #f7f7fc;
+    --eh-text: #1e1b4b;
+}
+
 body {
-    background-color: skyblue;
+    background-color: var(--eh-bg);
+    color: #1f2937;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+.navbar-eventhub {
+    background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 100%);
+}
+
+.btn-eh-primary {
+    background-color: var(--eh-primary);
+    border-color: var(--eh-primary);
+    color: #fff;
+}
+
+.btn-eh-primary:hover,
+.btn-eh-primary:focus {
+    background-color: var(--eh-primary-dark);
+    border-color: var(--eh-primary-dark);
+    color: #fff;
+}
+
+.text-eh-primary {
+    color: var(--eh-primary) !important;
+}
+
+.bg-eh-soft {
+    background-color: var(--eh-primary-light);
+    color: var(--eh-primary);
+}
+
+.hero-eventhub {
+    background: linear-gradient(135deg, #1e1b4b 0%, #5b21b6 60%, #7c3aed 100%);
+    color: #fff;
+}
+
+.event-card-eh {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid #ececf5;
+    border-radius: 1rem;
+    overflow: hidden;
+}
+
+.event-card-eh:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(109, 40, 217, 0.12) !important;
+}
+
+.event-card-img {
+    height: 200px;
+    object-fit: cover;
+    width: 100%;
+}
+
+.event-card-placeholder {
+    height: 200px;
+    background: linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+    color: var(--eh-primary);
+}
+
+.category-card-eh {
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    border: 1px solid #ececf5;
+    border-radius: 1rem;
+}
+
+.category-card-eh:hover {
+    transform: translateY(-3px);
+    border-color: var(--eh-primary);
 }

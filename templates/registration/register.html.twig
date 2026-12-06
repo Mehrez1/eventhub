@@ -3,18 +3,38 @@
 {% block title %}Inscription{% endblock %}
 
 {% block body %}
-    <h1>Inscription</h1>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="text-center mb-4">
+                            <i class="bi bi-person-plus-fill fs-1 text-eh-primary"></i>
+                            <h1 class="h3 fw-bold mt-2 mb-1">Créer un compte</h1>
+                            <p class="text-muted small mb-0">Rejoignez EventHub pour réserver vos places</p>
+                        </div>
 
-    {{ form_start(registrationForm) }}
-        {{ form_row(registrationForm.firstName) }}
-        {{ form_row(registrationForm.lastName) }}
-        {{ form_row(registrationForm.email) }}
-        {{ form_row(registrationForm.phone) }}
-        {{ form_row(registrationForm.plainPassword) }}
-        {{ form_row(registrationForm.agreeTerms) }}
+                        {{ form_start(registrationForm) }}
+                            <div class="row">
+                                <div class="col-md-6">{{ form_row(registrationForm.firstName) }}</div>
+                                <div class="col-md-6">{{ form_row(registrationForm.lastName) }}</div>
+                            </div>
+                            {{ form_row(registrationForm.email) }}
+                            {{ form_row(registrationForm.phone) }}
+                            {{ form_row(registrationForm.plainPassword) }}
+                            {{ form_row(registrationForm.agreeTerms) }}
 
-        <button type="submit">S'inscrire</button>
-    {{ form_end(registrationForm) }}
+                            <div class="d-grid mt-3">
+                                <button type="submit" class="btn btn-eh-primary btn-lg">S'inscrire</button>
+                            </div>
+                        {{ form_end(registrationForm) }}
 
-    <p>Déjà un compte ? <a href="{{ path('app_login') }}">Se connecter</a></p>
+                        <p class="text-center small mt-3 mb-0">
+                            Déjà un compte ? <a href="{{ path('app_login') }}" class="fw-semibold text-eh-primary text-decoration-none">Se connecter</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 {% endblock %}

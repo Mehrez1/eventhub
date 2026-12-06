@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Contact{% endblock %}
+
+{% block body %}
+    <div class="container py-5">
+        <div class="row g-4 justify-content-center">
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 h-100 bg-white p-4">
+                    <h1 class="h3 fw-bold mb-3">Contactez-nous</h1>
+                    <p class="text-muted mb-4">
+                        Une question sur un événement, une réservation ou un partenariat ? Envoyez-nous un message.
+                    </p>
+
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <i class="bi bi-envelope-fill text-eh-primary fs-5"></i>
+                        <div>
+                            <div class="fw-semibold">Email</div>
+                            <div class="small text-muted">contact@eventhub.com</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <i class="bi bi-geo-alt-fill text-eh-primary fs-5"></i>
+                        <div>
+                            <div class="fw-semibold">Adresse</div>
+                            <div class="small text-muted">Avenue Habib Bourguiba, Tunis</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-clock-fill text-eh-primary fs-5"></i>
+                        <div>
+                            <div class="fw-semibold">Horaires</div>
+                            <div class="small text-muted">Lun - Ven : 9h00 - 18h00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+                    <h2 class="h4 fw-bold mb-4">Envoyer un message</h2>
+
+                    {{ form_start(contactForm) }}
+                        {{ form_row(contactForm.name) }}
+                        {{ form_row(contactForm.email) }}
+                        {{ form_row(contactForm.subject) }}
+                        {{ form_row(contactForm.message) }}
+                        <div class="d-grid mt-3">
+                            <button type="submit" class="btn btn-eh-primary btn-lg">
+                                <i class="bi bi-send me-2"></i>Envoyer le message
+                            </button>
+                        </div>
+                    {{ form_end(contactForm) }}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

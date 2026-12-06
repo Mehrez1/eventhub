@@ -1,37 +1,74 @@
-{% extends 'base.html.twig' %}
+{% extends 'admin/base.html.twig' %}
 
-{% block title %}Dashboard admin{% endblock %}
+{% block title %}Dashboard{% endblock %}
 
 {% block body %}
-    <h1>Dashboard administrateur</h1>
-
-    <ul>
-        <li>Clients inscrits : <strong>{{ totalUsers }}</strong></li>
-        <li>Comptes actifs : <strong>{{ activeUsers }}</strong></li>
-        <li>Comptes désactivés : <strong>{{ inactiveUsers }}</strong></li>
-        <li>Nouveaux ce mois-ci : <strong>{{ newThisMonth }}</strong></li>
-    </ul>
-
-    <h2>Inscriptions par mois</h2>
-    <div style="max-width: 700px">
-        <canvas id="registrationsChart"
-                data-labels="{{ monthLabels|json_encode }}"
-                data-values="{{ monthValues|json_encode }}"></canvas>
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Dashboard administrateur</h1>
+            <p class="text-muted mb-0">Vue d'ensemble de l'activité EventHub</p>
+        </div>
     </div>
 
-    <h2>Comptes actifs et désactivés</h2>
-    <div style="max-width: 300px">
-        <canvas id="statusChart"
-                data-values="{{ [activeUsers, inactiveUsers]|json_encode }}"></canvas>
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-1">Clients inscrits</div>
+                    <div class="fs-2 fw-bold text-primary">{{ totalUsers }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-1">Comptes actifs</div>
+                    <div class="fs-2 fw-bold text-success">{{ activeUsers }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-1">Comptes désactivés</div>
+                    <div class="fs-2 fw-bold text-danger">{{ inactiveUsers }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small mb-1">Nouveaux ce mois-ci</div>
+                    <div class="fs-2 fw-bold text-info">{{ newThisMonth }}</div>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <p>
-        <a href="{{ path('admin_user_index') }}">Gérer les clients</a> |
-        <a href="{{ path('admin_speaker_index') }}">Gérer les intervenants</a> |
-        <a href="{{ path('admin_review_index') }}">Modérer les avis</a><br>
-        <a href="{{ path('app_logout') }}">Déconnexion</a>
-    </p>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white fw-semibold">Inscriptions par mois</div>
+                <div class="card-body">
+                    <canvas id="registrationsChart"
+                            data-labels="{{ monthLabels|json_encode }}"
+                            data-values="{{ monthValues|json_encode }}"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white fw-semibold">Comptes actifs et désactivés</div>
+                <div class="card-body d-flex align-items-center justify-content-center">
+                    <canvas id="statusChart"
+                            data-values="{{ [activeUsers, inactiveUsers]|json_encode }}"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
 
+{% block javascripts %}
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script>
         const reg = document.getElementById('registrationsChart');
@@ -42,7 +79,7 @@
                 datasets: [{
                     label: 'Nouveaux inscrits',
                     data: JSON.parse(reg.dataset.values),
-                    backgroundColor: '#4f6df5'
+                    backgroundColor: '#6d28d9'
                 }]
             },
             options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
