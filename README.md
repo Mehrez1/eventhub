@@ -108,6 +108,37 @@ templates/            vues Twig
 migrations/           migrations de la base de données
 Déploiement
 
-À compléter par le Membre 4 : hébergeur, variables d'environnement (APP_ENV=prod, APP_DEBUG=0, APP_SECRET, DATABASE_URL, MAILER_DSN), commandes de mise en ligne, URL de production.
+Le projet inclut une configuration Docker prête pour la production ([Dockerfile](Dockerfile), [docker/apache.conf](docker/apache.conf), [docker/entrypoint.sh](docker/entrypoint.sh) et [render.yaml](render.yaml)) compatible avec **Render** ou **Railway**.
 
-Points de sécurité à respecter en production : HTTPS, expose_php = Off, display_errors = Off, secrets hors du dépôt.
+### Variables d'environnement de production
+- `APP_ENV=prod`
+- `APP_DEBUG=0`
+- `APP_SECRET=<clé-aléatoire-32-caractères>`
+- `DATABASE_URL=<url-mysql-ou-mariadb-production>`
+- `MAILER_DSN=<dsn-smtp-production>`
+
+### Commandes de mise en ligne
+```bash
+composer install --no-dev --optimize-autoloader
+php bin/console importmap:install --env=prod
+php bin/console asset-map:compile --env=prod
+php bin/console doctrine:migrations:migrate --no-interaction --env=prod
+php bin/console cache:clear --env=prod
+```
+
+### Points de sécurité appliqués en production
+- DocumentRoot Apache pointant uniquement sur `/public`
+- Exécution de scripts PHP/shell bloquée dans `/public/uploads` (`docker/apache.conf`)
+- `expose_php = Off` et `display_errors = Off`
+- Cookies de session `HttpOnly`, `SameSite=Lax`, `Secure` automatique en HTTPS, expiration après 30 minutes d'inactivité (`gc_maxlifetime: 1800`)
+- En-têtes HTTP de sécurité (`Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security` en HTTPS)
+- Dossier `/var/www/html/public/uploads` monté sur un volume persistant (voir `render.yaml`)
+
+## Scénarios de démo de sécurité
+
+1. **XSS** : Injecter `<script>alert(1)</script>` dans un avis client (`/catalogue/{id}`), un nom d'intervenant ou le formulaire `/contact` → affiché en texte brut inoffensif grâce à l'auto-échappement Twig (aucun `|raw`) et bloqué par la CSP.
+2. **Injection SQL** : Saisir `' OR 1=1 --` dans la barre de recherche du catalogue (`/catalogue`) ou la recherche clients (`/admin/clients`) → aucun contournement grâce aux requêtes paramétrées Doctrine (`setParameter()`).
+3. **CSRF** : Soumettre un `POST` vers `/admin/speakers/{id}/delete` ou `/admin/reviews/{id}/delete` sans `_token` valide → action refusée avec message d'erreur.
+4. **Autorisation (RBAC)** : Accéder à `/admin`, `/admin/speakers` ou `/admin/reviews` avec le compte `client@eventhub.com` → erreur **403 Accès refusé** (page personnalisée).
+5. **Upload sécurisé** : Tenter d'uploader un fichier `.php` ou une image > 2 Mo dans `/admin/speakers/new` → refusé par la contrainte `Assert\Image` + renommage aléatoire (`SmartUniqueNamer`).
+6. **Contrainte métier** : Tenter de poster un deuxième avis sur un même événement avec le même compte → bloqué côté interface et validé côté entité (`UNIQ_REVIEW_USER_EVENT`).

@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: eventhub
+    runtime: docker
+    plan: free
+    envVars:
+      - key: APP_ENV
+        value: prod
+      - key: APP_DEBUG
+        value: "0"
+      - key: APP_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: MAILER_DSN
+        value: null://null
+    disk:
+      name: eventhub-uploads
+      mountPath: /var/www/html/public/uploads
+      sizeGB: 1
