@@ -19,14 +19,16 @@ class AppFixtures extends Fixture
         $admin->setEmail('admin@eventhub.com')
             ->setFirstName('Admin')
             ->setLastName('EventHub')
-            ->setRoles(['ROLE_ADMIN']);
+            ->setRoles(['ROLE_ADMIN'])
+            ->setIsVerified(true);
         $admin->setPassword($this->hasher->hashPassword($admin, 'Admin1234'));
         $manager->persist($admin);
 
         $client = new User();
         $client->setEmail('client@eventhub.com')
             ->setFirstName('Client')
-            ->setLastName('Test');
+            ->setLastName('Test')
+            ->setIsVerified(true);
         $client->setPassword($this->hasher->hashPassword($client, 'Client1234'));
         $manager->persist($client);
 

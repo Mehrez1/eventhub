@@ -32,21 +32,57 @@ class SeedDemoCommand extends Command
         parent::__construct();
     }
 
+    /** Anciens mots de passe de démonstration, publiés dans le dépôt : à remplacer. */
+    private const LEGACY_ADMIN_PASSWORD = 'Admin1234';
+    private const LEGACY_CLIENT_PASSWORD = 'Client1234';
+    private const MIN_PASSWORD_LENGTH = 10;
+
+    private function env(string $name): ?string
+    {
+        $value = $_SERVER[$name] ?? $_ENV[$name] ?? getenv($name);
+
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $admin = $this->userRepository->findOneBy(['email' => 'admin@eventhub.com']);
-        if (!$admin) {
-            $admin = (new User())
-                ->setEmail('admin@eventhub.com')
-                ->setFirstName('Admin')
-                ->setLastName('EventHub')
-                ->setRoles(['ROLE_ADMIN'])
-                ->setIsVerified(true)
-                ->setIsActive(true);
-            $admin->setPassword($this->hasher->hashPassword($admin, 'Admin1234'));
-            $this->em->persist($admin);
+        $adminPassword = $this->env('ADMIN_PASSWORD');
+        if ($adminPassword !== null && strlen($adminPassword) < self::MIN_PASSWORD_LENGTH) {
+            $output->writeln('<error>ADMIN_PASSWORD doit contenir au moins ' . self::MIN_PASSWORD_LENGTH . ' caractères : ignoré.</error>');
+            $adminPassword = null;
         }
 
+        $admin = $this->userRepository->findOneBy(['email' => 'admin@eventhub.com']);
+        if (!$admin) {
+            if ($adminPassword === null) {
+                $output->writeln('<comment>ADMIN_PASSWORD non défini : le compte administrateur n\'est pas créé.</comment>');
+            } else {
+                $admin = (new User())
+                    ->setEmail('admin@eventhub.com')
+                    ->setFirstName('Admin')
+                    ->setLastName('EventHub')
+                    ->setRoles(['ROLE_ADMIN'])
+                    ->setIsVerified(true)
+                    ->setIsActive(true);
+                $admin->setPassword($this->hasher->hashPassword($admin, $adminPassword));
+                $this->em->persist($admin);
+            }
+        } elseif ($this->hasher->isPasswordValid($admin, self::LEGACY_ADMIN_PASSWORD)) {
+            // L'admin existe encore avec l'ancien mot de passe public : on le remplace.
+            if ($adminPassword !== null) {
+                $admin->setPassword($this->hasher->hashPassword($admin, $adminPassword));
+                $output->writeln('Mot de passe administrateur remplacé par la valeur de ADMIN_PASSWORD.');
+            } else {
+                $output->writeln('<error>ATTENTION : le compte admin utilise encore le mot de passe par défaut. Définissez ADMIN_PASSWORD.</error>');
+            }
+        }
+
+        // Le compte client sert d'auteur aux avis de démonstration. Sans CLIENT_PASSWORD,
+        // il reçoit un mot de passe aléatoire que personne ne connaît.
+        $clientPassword = $this->env('CLIENT_PASSWORD');
+        if ($clientPassword !== null && strlen($clientPassword) < self::MIN_PASSWORD_LENGTH) {
+            $clientPassword = null;
+        }
         $client = $this->userRepository->findOneBy(['email' => 'client@eventhub.com']);
         if (!$client) {
             $client = (new User())
@@ -55,8 +91,11 @@ class SeedDemoCommand extends Command
                 ->setLastName('Test')
                 ->setIsVerified(true)
                 ->setIsActive(true);
-            $client->setPassword($this->hasher->hashPassword($client, 'Client1234'));
+            $client->setPassword($this->hasher->hashPassword($client, $clientPassword ?? bin2hex(random_bytes(16))));
             $this->em->persist($client);
+        } elseif ($this->hasher->isPasswordValid($client, self::LEGACY_CLIENT_PASSWORD)) {
+            $client->setPassword($this->hasher->hashPassword($client, $clientPassword ?? bin2hex(random_bytes(16))));
+            $output->writeln('Mot de passe du compte client de démonstration remplacé.');
         }
 
         if ($this->eventRepository->count([]) === 0) {
