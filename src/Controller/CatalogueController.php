@@ -26,19 +26,19 @@ final class CatalogueController extends AbstractController
         PaginatorInterface $paginator
     ): Response {
         // Recherche par titre
-        $search = $request->query->get('search', '');
+        $search = trim($request->query->getString('search'));
 
         // Filtrage par catégorie
-        $categoryId = $request->query->get('category', '');
+        $categoryId = $request->query->getString('category');
 
         // Tri des événements
-        $sort = $request->query->get('sort', '');
+        $sort = $request->query->getString('sort');
 
         $qb = $eventRepository->createQueryBuilder('e');
 
         if ($search !== '') {
             $qb->andWhere('e.title LIKE :search')
-               ->setParameter('search', '%' . $search . '%');
+               ->setParameter('search', '%' . addcslashes($search, '%_') . '%');
         }
 
         if ($categoryId !== '') {
