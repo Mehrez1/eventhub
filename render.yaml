@@ -12,5 +12,11 @@ services:
         generateValue: true
       - key: DATABASE_URL
         sync: false
+      # SMTP réel obligatoire : sans lui, aucun email de confirmation n'est envoyé
+      # et les nouveaux comptes ne peuvent pas se connecter.
       - key: MAILER_DSN
-        value: null://null
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CLIENT_PASSWORD
+        sync: false

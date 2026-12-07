@@ -31,5 +31,6 @@ security:
 
     access_control:
         - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/(category|venue|event)(/|$), roles: ROLE_ADMIN }
         - { path: ^/profil, roles: ROLE_USER }
         - { path: ^/mes-reservations, roles: ROLE_USER }

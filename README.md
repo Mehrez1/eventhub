@@ -13,14 +13,14 @@ Membre 2 – Dhia Barsaoui compléter	Catalogue : CRUD admin, pages client, rech
 Membre 3 – Ahmed Dali compléter	Réservations, codes promo, paiement simulé, « Mes réservations »	TicketType, Reservation, Payment, PromoCode
 Membre 4 – Achref Saidani compléter	Templates, page d'accueil, intervenants et avis, responsive, déploiement	Speaker, Review
 Technologies
-PHP 8.1+ et Symfony 6.4 (LTS), Doctrine ORM, Twig
+PHP 8.3+ et Symfony 6.4 (LTS), Doctrine ORM, Twig
 MySQL 8 / MariaDB
 Bootstrap 5 (client) et template admin (à confirmer)
 Chart.js pour les statistiques
 Bundles : symfonycasts/verify-email-bundle, symfonycasts/reset-password-bundle, symfony/rate-limiter, doctrine/doctrine-fixtures-bundle, fakerphp/faker, knplabs/knp-paginator-bundle, vich/uploader-bundle (selon l'avancement)
 Git / GitHub
 Prérequis
-PHP 8.1 ou plus, avec les extensions intl, pdo_mysql, mbstring, openssl, curl, fileinfo, gd, zip
+PHP 8.3 ou plus (VichUploader 3 l'exige), avec les extensions intl, pdo_mysql, mbstring, openssl, curl, fileinfo, gd, zip
 Composer
 Symfony CLI
 MySQL ou MariaDB (Laragon ou XAMPP en local)
@@ -118,7 +118,9 @@ Le projet inclut une configuration Docker prête pour la production ([Dockerfile
 - `APP_DEBUG=0`
 - `APP_SECRET=<clé-aléatoire-32-caractères>`
 - `DATABASE_URL=<url-mysql-ou-mariadb-production>`
-- `MAILER_DSN=<dsn-smtp-production>`
+- `MAILER_DSN=<dsn-smtp-production>` (obligatoire : sans SMTP réel, aucun email de confirmation n'est envoyé et les nouveaux comptes ne peuvent pas se connecter)
+- `ADMIN_PASSWORD=<mot-de-passe-fort-10-caractères-minimum>` (création du compte `admin@eventhub.com` par `app:seed-demo` ; remplace aussi l'ancien mot de passe par défaut)
+- `CLIENT_PASSWORD=<mot-de-passe>` (facultatif : sinon le compte client de démonstration reçoit un mot de passe aléatoire)
 
 ### Commandes de mise en ligne
 ```bash
@@ -135,7 +137,8 @@ php bin/console cache:clear --env=prod
 - `expose_php = Off` et `display_errors = Off`
 - Cookies de session `HttpOnly`, `SameSite=Lax`, `Secure` automatique en HTTPS, expiration après 30 minutes d'inactivité (`gc_maxlifetime: 1800`)
 - En-têtes HTTP de sécurité (`Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security` en HTTPS)
-- Dossier `/var/www/html/public/uploads` monté sur un volume persistant (voir `render.yaml`)
+- Hébergement gratuit : le disque de Render est éphémère, les images envoyées depuis l'administration disparaissent à chaque redéploiement (les images de démonstration sont restaurées par `docker/entrypoint.sh`)
+- Aucun mot de passe de compte n'est écrit dans le code : `ADMIN_PASSWORD` et `CLIENT_PASSWORD` sont lus dans l'environnement
 
 ## Scénarios de démo de sécurité
 

@@ -6,6 +6,7 @@ use App\Entity\Venue;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Image;
 use Vich\UploaderBundle\Form\Type\VichImageType;
 
 class VenueType extends AbstractType
@@ -23,6 +24,13 @@ class VenueType extends AbstractType
                 'allow_delete' => true,
                 'download_uri' => true,
                 'image_uri' => true,
+                'constraints' => [
+                    new Image(
+                        maxSize: '2M',
+                        mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
+                        mimeTypesMessage: 'Formats acceptés : JPG, PNG, WebP.',
+                    ),
+                ],
             ]);
     }
 
