@@ -3,37 +3,70 @@
 {% block title %}Connexion{% endblock %}
 
 {% block body %}
-    <h1 class="h3 mb-3 font-weight-normal">Connexion</h1>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-9">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="row g-0">
+                        <div class="col-md-5 d-none d-md-flex flex-column justify-content-between p-4 p-lg-5 hero-eventhub">
+                            <div>
+                                <span class="badge bg-white bg-opacity-10 text-eh-cyan rounded-pill px-3 py-2 mb-3">
+                                    <i class="bi bi-stars me-1"></i>EventHub
+                                </span>
+                                <h2 class="h3 fw-bold text-white mb-3">Bon retour parmi nous</h2>
+                                <p class="small text-white-50 mb-0">
+                                    Connectez-vous pour gérer vos réservations, publier des avis et découvrir les prochains événements.
+                                </p>
+                            </div>
+                            <div class="small text-white-50">
+                                <i class="bi bi-shield-lock text-eh-cyan me-1"></i>Connexion sécurisée CSRF &amp; anti-brute-force
+                            </div>
+                        </div>
 
-    {% for type in ['success', 'danger'] %}
-        {% for message in app.flashes(type) %}
-          <div class="alert alert-{{ type }}">{{ message }}</div>
-        {% endfor %}
-    {% endfor %}
+                        <div class="col-md-7 p-4 p-lg-5">
+                            <div class="mb-4">
+                                <h1 class="h3 fw-bold mb-1">Connexion</h1>
+                                <p class="text-muted small mb-0">Accédez à votre espace EventHub</p>
+                            </div>
 
-    {% if error %}
-        <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-    {% endif %}
+                            {% if error %}
+                                <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+                            {% endif %}
 
-    {% if app.user %}
-        <div class="mb-3">
-            Connecté en tant que {{ app.user.userIdentifier }}, <a href="{{ logout_path() }}">Déconnexion</a>
+                            {% if app.user %}
+                                <div class="alert alert-info mb-3">
+                                    Connecté en tant que {{ app.user.userIdentifier }},
+                                    <a href="{{ logout_path() }}">Déconnexion</a>
+                                </div>
+                            {% endif %}
+
+                            <form method="post" data-turbo="false">
+                                <div class="mb-3">
+                                    <label for="username" class="form-label">Email</label>
+                                    <input type="email" value="{{ last_username }}" name="_username" id="username" class="form-control" autocomplete="email" required autofocus>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="password" class="form-label">Mot de passe</label>
+                                    <input type="password" name="_password" id="password" class="form-control" autocomplete="current-password" required>
+                                </div>
+
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                                <div class="d-grid mb-3">
+                                    <button class="btn btn-eh-primary btn-lg" type="submit">Se connecter</button>
+                                </div>
+                            </form>
+
+                            <div class="small">
+                                <p class="mb-1"><a href="{{ path('app_forgot_password_request') }}" class="text-decoration-none">Mot de passe oublié ?</a></p>
+                                <p class="mb-1">Pas encore de compte ? <a href="{{ path('app_register') }}" class="fw-semibold text-eh-primary text-decoration-none">S'inscrire</a></p>
+                                <p class="mb-0"><a href="{{ path('app_verify_resend') }}" class="text-muted text-decoration-none">Renvoyer l'email de confirmation</a></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-    {% endif %}
-
-    <form method="post">
-        <label for="username">Email</label>
-        <input type="email" value="{{ last_username }}" name="_username" id="username" class="form-control" autocomplete="email" required autofocus>
-
-        <label for="password">Mot de passe</label>
-        <input type="password" name="_password" id="password" class="form-control" autocomplete="current-password" required>
-
-        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
-
-        <button class="btn btn-lg btn-primary" type="submit">Se connecter</button>
-    </form>
-
-    <p><a href="{{ path('app_forgot_password_request') }}">Mot de passe oublié ?</a></p>
-    <p>Pas encore de compte ? <a href="{{ path('app_register') }}">S'inscrire</a></p>
-<p><a href="{{ path('app_verify_resend') }}">Renvoyer l'email de confirmation</a></p>
-    {% endblock %}
+    </div>
+{% endblock %}

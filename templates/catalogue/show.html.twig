@@ -1,242 +1,280 @@
-
 {% extends 'base.html.twig' %}
 
 {% block title %}{{ event.title }}{% endblock %}
+{% block meta_description %}{{ event.description|length > 155 ? event.description|slice(0, 155) ~ '…' : event.description }}{% endblock %}
 
 {% block body %}
+    {% set categoryLabels = {
+        'Technology': 'Technologie',
+        'Sport': 'Sport',
+        'Culture': 'Culture'
+    } %}
 
-<style>
-    .event-details-page {
-        min-height: 100vh;
-        background: #f7f7fc;
-        padding: 45px 20px;
-        font-family: Arial, sans-serif;
-    }
+    <div class="container py-4 py-lg-5">
+        <div class="mb-3">
+            <a href="{{ path('app_catalogue') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                <i class="bi bi-arrow-left me-1"></i>Retour au catalogue
+            </a>
+        </div>
 
-    .event-details-page .details-container {
-        max-width: 1000px;
-        margin: auto;
-    }
-
-    .event-details-page .back-link {
-        display: inline-block;
-        text-decoration: none;
-        color: #6558c9;
-        font-weight: 600;
-        margin-bottom: 25px;
-        transition: color .2s ease;
-    }
-
-    .event-details-page .back-link:hover {
-        color: #5145ad;
-    }
-
-    .event-details-page .details-card {
-        background: white;
-        border: 1px solid #ededf4;
-        border-radius: 18px;
-        overflow: hidden;
-        box-shadow: 0 8px 28px rgba(35, 35, 80, .07);
-    }
-
-    .event-details-page .event-image {
-        width: 100%;
-        height: 420px;
-        object-fit: cover;
-        display: block;
-    }
-
-    .event-details-page .image-placeholder {
-        height: 300px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #eeecfb;
-        color: #6558c9;
-        font-weight: 600;
-    }
-
-    .event-details-page .details-body {
-        padding: 35px;
-    }
-
-    .event-details-page .event-title {
-        color: #252747;
-        font-size: 32px;
-        font-weight: 800;
-        margin-bottom: 18px;
-    }
-
-    .event-details-page .event-description {
-        color: #777b8e;
-        font-size: 16px;
-        line-height: 1.8;
-        margin-bottom: 25px;
-    }
-
-    .event-details-page .details-divider {
-        border: none;
-        border-top: 1px solid #eeeeF4;
-        margin: 25px 0;
-    }
-
-    .event-details-page .info-title {
-        color: #5146b8;
-        font-size: 20px;
-        font-weight: 700;
-        margin-bottom: 20px;
-    }
-
-    .event-details-page .info-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px;
-    }
-
-    .event-details-page .info-item {
-        background: #f8f8fd;
-        border: 1px solid #ededf5;
-        border-radius: 11px;
-        padding: 17px;
-        color: #62667a;
-    }
-
-    .event-details-page .info-label {
-        display: block;
-        color: #777b91;
-        font-size: 13px;
-        margin-bottom: 8px;
-    }
-
-    .event-details-page .info-value {
-        color: #30334f;
-        font-size: 16px;
-        font-weight: 700;
-        overflow-wrap: anywhere;
-    }
-
-    .event-details-page .price-value {
-        color: #5146b8;
-        font-size: 21px;
-    }
-
-    .event-details-page .status-wrapper {
-        margin-top: 25px;
-    }
-
-    .event-details-page .event-status {
-        display: inline-block;
-        background: #e3f7eb;
-        color: #21834a;
-        padding: 8px 16px;
-        border-radius: 20px;
-        font-size: 13px;
-        font-weight: 700;
-    }
-
-    @media (max-width: 600px) {
-        .event-details-page {
-            padding: 25px 12px;
-        }
-
-        .event-details-page .event-image {
-            height: 240px;
-        }
-
-        .event-details-page .details-body {
-            padding: 22px;
-        }
-
-        .event-details-page .event-title {
-            font-size: 25px;
-        }
-
-        .event-details-page .info-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-</style>
-
-<div class="event-details-page">
-    <div class="details-container">
-
-        <a href="{{ path('app_catalogue') }}" class="back-link">
-            ← Retour au catalogue
-        </a>
-
-        <div class="details-card">
-
+        {# Hero Cover + Bloc Résumé directement sous l'image #}
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
             {% if event.image %}
                 <img
                     src="{{ asset('uploads/events/' ~ event.image) }}"
-                    class="event-image"
+                    class="w-100 object-fit-cover"
+                    style="max-height: 420px;"
                     alt="{{ event.title }}"
                 >
             {% else %}
-                <div class="image-placeholder">
-                    Image non disponible
+                <div class="event-card-placeholder d-flex flex-column align-items-center justify-content-center" style="height: 280px;">
+                    <i class="bi bi-calendar-event display-3"></i>
+                    <span class="mt-2 fw-semibold">EventHub</span>
                 </div>
             {% endif %}
 
-            <div class="details-body">
-
-                <h1 class="event-title">{{ event.title }}</h1>
-
-                <p class="event-description">
-                    {{ event.description }}
-                </p>
-
-                <hr class="details-divider">
-
-                <h2 class="info-title">Informations sur l'événement</h2>
-
-                <div class="info-grid">
-
-                    <div class="info-item">
-                        <span class="info-label">Date de début</span>
-                        <span class="info-value">
-                            {{ event.startDate ? event.startDate|date('d/m/Y H:i') : 'Non définie' }}
+            <div class="card-body p-4 p-lg-5">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    {% if event.category %}
+                        <span class="badge bg-eh-soft rounded-pill px-3 py-2">
+                            <i class="bi bi-tag me-1"></i>{{ categoryLabels[event.category.name]|default(event.category.name) }}
                         </span>
-                    </div>
-
-                    <div class="info-item">
-                        <span class="info-label">Date de fin</span>
-                        <span class="info-value">
-                            {{ event.endDate ? event.endDate|date('d/m/Y H:i') : 'Non définie' }}
+                    {% endif %}
+                    {% if averageRating is not null %}
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-3 py-2">
+                            {% for i in 1..5 %}{{ i <= averageRating|round ? '★' : '☆' }}{% endfor %}
+                            {{ averageRating }}/5 ({{ reviews|length }} avis)
                         </span>
-                    </div>
-
-                    <div class="info-item">
-                        <span class="info-label">Catégorie</span>
-                        <span class="info-value">
-                            {{ event.category ? event.category.name : 'Non définie' }}
-                        </span>
-                    </div>
-
-                    <div class="info-item">
-                        <span class="info-label">Lieu</span>
-                        <span class="info-value">
-                            {{ event.venue ? event.venue.name : 'Non défini' }}
-                        </span>
-                    </div>
-
-                    <div class="info-item">
-                        <span class="info-label">Prix</span>
-                        <span class="info-value price-value">
-                            {{ event.basePrice }} DT
-                        </span>
-                    </div>
-
+                    {% endif %}
                 </div>
 
-                <div class="status-wrapper">
-                    <span class="event-status">{{ event.status }}</span>
+                <div class="row align-items-center gy-3">
+                    <div class="col-lg-8">
+                        <h1 class="display-6 fw-bold mb-3">{{ event.title }}</h1>
+                        <div class="d-flex flex-wrap gap-4 text-secondary small">
+                            <span>
+                                <i class="bi bi-calendar-event text-eh-primary me-1"></i>
+                                <strong>Date :</strong> {{ event.startDate ? event.startDate|date('d/m/Y') : 'À définir' }}
+                            </span>
+                            <span>
+                                <i class="bi bi-clock text-eh-primary me-1"></i>
+                                <strong>Heure :</strong> {{ event.startDate ? event.startDate|date('H:i') : '-' }}
+                            </span>
+                            <span>
+                                <i class="bi bi-geo-alt-fill text-eh-primary me-1"></i>
+                                <strong>Lieu :</strong>
+                                {% if event.venue %}
+                                    {{ event.venue.name }}{% if event.venue.city %} ({{ event.venue.city }}){% endif %}
+                                {% else %}
+                                    À définir
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-lg-end">
+                        <div class="fs-2 fw-bold text-eh-yellow mb-2">
+                            {{ event.basePrice == 0 ? 'Gratuit' : event.basePrice ~ ' DT' }}
+                        </div>
+                        <a href="#reserve-box" class="btn btn-eh-primary btn-lg px-4 fw-semibold">
+                            <i class="bi bi-ticket-perforated me-2"></i>Réserver ma place
+                        </a>
+                    </div>
                 </div>
-
             </div>
         </div>
 
-    </div>
-</div>
+        <div class="row g-4">
+            {# Colonne principale : Description, Intervenants, Avis #}
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h2 class="h5 fw-bold mb-3">
+                        <i class="bi bi-text-paragraph text-eh-primary me-2"></i>À propos de l'événement
+                    </h2>
+                    <p class="text-body-secondary lh-lg mb-0">{{ event.description|nl2br }}</p>
+                </div>
 
+                {# Intervenants #}
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h2 class="h5 fw-bold mb-3">
+                        <i class="bi bi-mic text-eh-primary me-2"></i>Intervenants ({{ event.speakers|length }})
+                    </h2>
+
+                    {% if event.speakers is empty %}
+                        <p class="text-muted mb-0">Aucun intervenant annoncé pour cet événement.</p>
+                    {% else %}
+                        <div class="row g-3">
+                            {% for speaker in event.speakers %}
+                                <div class="col-md-6">
+                                    <div class="p-3 rounded-3 border bg-body-tertiary h-100 d-flex gap-3 align-items-start">
+                                        {% if speaker.photo %}
+                                            <img
+                                                src="{{ asset('uploads/speakers/' ~ speaker.photo) }}"
+                                                alt="{{ speaker.name }}"
+                                                class="rounded-circle object-fit-cover flex-shrink-0"
+                                                width="60"
+                                                height="60"
+                                            >
+                                        {% else %}
+                                            <div class="rounded-circle bg-eh-soft d-flex align-items-center justify-content-center fw-bold fs-4 flex-shrink-0" style="width: 60px; height: 60px;">
+                                                <i class="bi bi-person-fill"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div>
+                                            <h3 class="h6 fw-bold mb-1">{{ speaker.name }}</h3>
+                                            <span class="badge bg-eh-soft rounded-pill mb-2" style="font-size: 0.7rem;">Intervenant</span>
+                                            <p class="small text-muted mb-0">
+                                                {{ speaker.bio|length > 130 ? speaker.bio|slice(0, 130) ~ '…' : speaker.bio }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                {# Avis des participants #}
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-3 border-bottom">
+                        <h2 class="h5 fw-bold mb-0">
+                            <i class="bi bi-chat-square-quote text-eh-primary me-2"></i>Avis des participants
+                        </h2>
+                        {% if averageRating is not null %}
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fs-5 text-warning">
+                                    {% for i in 1..5 %}{{ i <= averageRating|round ? '★' : '☆' }}{% endfor %}
+                                </span>
+                                <span class="fw-bold">{{ averageRating }}/5</span>
+                                <span class="text-muted small">({{ reviews|length }} avis)</span>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {% if app.user %}
+                        {% if reviewForm is not null %}
+                            <div class="p-3 p-md-4 rounded-3 border bg-body-tertiary mb-4">
+                                <h3 class="h6 fw-bold mb-3">Laisser un avis</h3>
+                                {{ form_start(reviewForm) }}
+                                    {{ form_row(reviewForm.rating) }}
+                                    {{ form_row(reviewForm.comment) }}
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <small id="reviewCharCount" class="text-muted">0 / 1000 caractères</small>
+                                    </div>
+                                    <button type="submit" class="btn btn-eh-primary">
+                                        <i class="bi bi-send me-1"></i>Publier mon avis
+                                    </button>
+                                {{ form_end(reviewForm) }}
+                            </div>
+                        {% elseif existingReview %}
+                            <div class="alert alert-info mb-4">
+                                <i class="bi bi-check-circle me-1"></i>
+                                Vous avez déjà publié un avis pour cet événement ({{ existingReview.rating }}/5).
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="alert alert-light border mb-4">
+                            <a href="{{ path('app_login') }}" class="fw-semibold text-eh-primary text-decoration-none">Connectez-vous pour laisser un avis</a>.
+                        </div>
+                    {% endif %}
+
+                    {% if reviews is empty %}
+                        <p class="text-muted mb-0">Aucun avis pour le moment. Soyez le premier à donner votre avis !</p>
+                    {% else %}
+                        <div class="d-flex flex-column gap-3">
+                            {% for review in reviews %}
+                                <div class="p-3 rounded-3 border bg-body-tertiary">
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                        <span class="fw-bold">
+                                            {{ review.user.firstName }} {{ review.user.lastName|slice(0, 1)|upper }}.
+                                        </span>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="text-warning fw-bold">
+                                                {% for i in 1..5 %}{{ i <= review.rating ? '★' : '☆' }}{% endfor %}
+                                            </span>
+                                            <span class="small text-muted">{{ review.createdAt|date('d/m/Y') }}</span>
+                                        </div>
+                                    </div>
+                                    <p class="mb-0 text-body-secondary">{{ review.comment }}</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Colonne latérale sticky : Informations pratiques + Réservation Membre 3 #}
+            <div class="col-lg-4">
+                <div id="reserve-box" class="card border-0 shadow-sm rounded-4 p-4 sticky-top" style="top: 84px;">
+                    <div class="d-flex justify-content-between align-items-baseline mb-3 pb-3 border-bottom">
+                        <span class="text-muted small">Tarif</span>
+                        <span class="fs-3 fw-bold text-eh-yellow">{{ event.basePrice == 0 ? 'Gratuit' : event.basePrice ~ ' DT' }}</span>
+                    </div>
+
+                    <ul class="list-unstyled d-flex flex-column gap-3 mb-4">
+                        <li class="d-flex align-items-start gap-3">
+                            <i class="bi bi-calendar-check text-eh-primary fs-5"></i>
+                            <div>
+                                <div class="small text-muted">Date de début</div>
+                                <div class="fw-semibold">{{ event.startDate ? event.startDate|date('d/m/Y H:i') : 'Non définie' }}</div>
+                            </div>
+                        </li>
+                        <li class="d-flex align-items-start gap-3">
+                            <i class="bi bi-calendar-x text-eh-primary fs-5"></i>
+                            <div>
+                                <div class="small text-muted">Date de fin</div>
+                                <div class="fw-semibold">{{ event.endDate ? event.endDate|date('d/m/Y H:i') : 'Non définie' }}</div>
+                            </div>
+                        </li>
+                        <li class="d-flex align-items-start gap-3">
+                            <i class="bi bi-geo-alt text-eh-primary fs-5"></i>
+                            <div>
+                                <div class="small text-muted">Lieu</div>
+                                <div class="fw-semibold">
+                                    {% if event.venue %}
+                                        {{ event.venue.name }}{% if event.venue.city %} — {{ event.venue.city }}{% endif %}
+                                    {% else %}
+                                        Non défini
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </li>
+                        {% if event.venue and event.venue.capacity %}
+                            <li class="d-flex align-items-start gap-3">
+                                <i class="bi bi-people text-eh-primary fs-5"></i>
+                                <div>
+                                    <div class="small text-muted">Capacité</div>
+                                    <div class="fw-semibold">{{ event.venue.capacity }} places</div>
+                                </div>
+                            </li>
+                        {% endif %}
+                    </ul>
+
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-eh-primary btn-lg" disabled title="Module réservation en cours par le Membre 3">
+                            <i class="bi bi-ticket-perforated me-2"></i>Réserver bientôt disponible
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block body_javascripts %}
+    <script>
+        (function () {
+            const textarea = document.getElementById('review_comment');
+            const counter = document.getElementById('reviewCharCount');
+            if (!textarea || !counter) return;
+
+            const updateCount = () => {
+                const len = textarea.value.length;
+                counter.textContent = len + ' / 1000 caractères';
+                counter.classList.toggle('text-danger', len > 950);
+            };
+
+            updateCount();
+            textarea.addEventListener('input', updateCount);
+        })();
+    </script>
 {% endblock %}

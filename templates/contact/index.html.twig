@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Contact{% endblock %}
+{% block meta_description %}Contactez l'équipe EventHub pour toute question sur nos événements, réservations ou partenariats.{% endblock %}
+
+{% block body %}
+    <div class="container py-5">
+        <div class="row g-4 justify-content-center">
+            <div class="col-lg-4 d-flex flex-column gap-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h1 class="h3 fw-bold mb-3">Contactez-nous</h1>
+                    <p class="text-muted mb-4">
+                        Une question sur une réservation, un partenariat ou un problème technique ? Notre équipe vous répond rapidement.
+                    </p>
+
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <i class="bi bi-envelope-fill text-eh-primary fs-5"></i>
+                        <div>
+                            <div class="fw-semibold">Email</div>
+                            <div class="small text-muted">contact@eventhub.com</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <i class="bi bi-geo-alt-fill text-eh-primary fs-5"></i>
+                        <div>
+                            <div class="fw-semibold">Adresse</div>
+                            <div class="small text-muted">Avenue Habib Bourguiba, Tunis</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-clock-fill text-eh-primary fs-5"></i>
+                        <div>
+                            <div class="fw-semibold">Horaires</div>
+                            <div class="small text-muted">Lun - Ven : 9h00 - 18h00</div>
+                        </div>
+                    </div>
+                </div>
+
+                {# Mini-carte / illustration géographique #}
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="hero-eventhub p-4 text-center">
+                        <i class="bi bi-pin-map-fill display-4 text-eh-cyan mb-2"></i>
+                        <h2 class="h6 fw-bold text-white mb-1">Tunis — Centre-ville</h2>
+                        <p class="small text-white-50 mb-0">36.8065° N, 10.1815° E · Accès métro &amp; parking à proximité</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+                    <h2 class="h4 fw-bold mb-4">Envoyer un message</h2>
+
+                    {{ form_start(contactForm) }}
+                        {{ form_row(contactForm.name) }}
+                        {{ form_row(contactForm.email) }}
+                        {{ form_row(contactForm.subject) }}
+                        {{ form_row(contactForm.message) }}
+                        {{ form_widget(contactForm.website) }}
+                        <div class="d-grid mt-3">
+                            <button type="submit" class="btn btn-eh-primary btn-lg">
+                                <i class="bi bi-send me-2"></i>Envoyer le message
+                            </button>
+                        </div>
+                    {{ form_end(contactForm) }}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
