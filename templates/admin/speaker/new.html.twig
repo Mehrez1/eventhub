@@ -1,0 +1,18 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Nouvel intervenant{% endblock %}
+
+{% block body %}
+    <div class="mb-3">
+        <a href="{{ path('admin_speaker_index') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Retour à la liste
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm" style="max-width: 720px;">
+        <div class="card-header bg-white fw-semibold">Créer un intervenant</div>
+        <div class="card-body">
+            {{ include('admin/speaker/_form.html.twig') }}
+        </div>
+    </div>
+{% endblock %}

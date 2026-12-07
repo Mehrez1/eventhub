@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accès refusé (403){% endblock %}
+
+{% block body %}
+    <div class="container py-5 text-center">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+                    <div class="display-1 fw-bold text-danger mb-2">403</div>
+                    <h1 class="h4 fw-bold mb-3">Accès refusé</h1>
+                    <p class="text-muted mb-4">
+                        Vous n'avez pas les autorisations nécessaires pour accéder à cette ressource.
+                    </p>
+                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                        <a href="{{ path('app_home') }}" class="btn btn-eh-primary">Retour à l'accueil</a>
+                        <a href="{{ path('app_catalogue') }}" class="btn btn-outline-secondary">Voir le catalogue</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

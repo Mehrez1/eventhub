@@ -3,14 +3,25 @@
 {% block title %}Modifier mon profil{% endblock %}
 
 {% block body %}
-    <h1>Modifier mon profil</h1>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4">
+                    <div class="card-body p-4 p-md-5">
+                        <h1 class="h4 fw-bold mb-4">Modifier mon profil</h1>
 
-    {{ form_start(profileForm) }}
-        {{ form_row(profileForm.firstName) }}
-        {{ form_row(profileForm.lastName) }}
-        {{ form_row(profileForm.phone) }}
-        <button type="submit">Enregistrer</button>
-    {{ form_end(profileForm) }}
-
-    <a href="{{ path('app_profile') }}">Annuler</a>
+                        {{ form_start(profileForm) }}
+                            {{ form_row(profileForm.firstName) }}
+                            {{ form_row(profileForm.lastName) }}
+                            {{ form_row(profileForm.phone) }}
+                            <div class="d-flex gap-2 mt-3">
+                                <button type="submit" class="btn btn-eh-primary">Enregistrer</button>
+                                <a href="{{ path('app_profile') }}" class="btn btn-outline-secondary">Annuler</a>
+                            </div>
+                        {{ form_end(profileForm) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 {% endblock %}

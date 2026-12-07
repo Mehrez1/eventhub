@@ -3,18 +3,54 @@
 {% block title %}Inscription{% endblock %}
 
 {% block body %}
-    <h1>Inscription</h1>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-9">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="row g-0">
+                        <div class="col-md-5 d-none d-md-flex flex-column justify-content-between p-4 p-lg-5 hero-eventhub">
+                            <div>
+                                <span class="badge bg-white bg-opacity-10 text-eh-cyan rounded-pill px-3 py-2 mb-3">
+                                    <i class="bi bi-stars me-1"></i>EventHub
+                                </span>
+                                <h2 class="h3 fw-bold text-white mb-3">Rejoignez la communauté</h2>
+                                <p class="small text-white-50 mb-0">
+                                    Créez votre compte en quelques secondes pour réserver vos places et partager vos avis.
+                                </p>
+                            </div>
+                            <div class="small text-white-50">
+                                <i class="bi bi-envelope-check text-eh-cyan me-1"></i>Vérification par email sécurisée
+                            </div>
+                        </div>
 
-    {{ form_start(registrationForm) }}
-        {{ form_row(registrationForm.firstName) }}
-        {{ form_row(registrationForm.lastName) }}
-        {{ form_row(registrationForm.email) }}
-        {{ form_row(registrationForm.phone) }}
-        {{ form_row(registrationForm.plainPassword) }}
-        {{ form_row(registrationForm.agreeTerms) }}
+                        <div class="col-md-7 p-4 p-lg-5">
+                            <div class="mb-4">
+                                <h1 class="h3 fw-bold mb-1">Créer un compte</h1>
+                                <p class="text-muted small mb-0">Remplissez vos informations ci-dessous</p>
+                            </div>
 
-        <button type="submit">S'inscrire</button>
-    {{ form_end(registrationForm) }}
+                            {{ form_start(registrationForm) }}
+                                <div class="row">
+                                    <div class="col-md-6">{{ form_row(registrationForm.firstName) }}</div>
+                                    <div class="col-md-6">{{ form_row(registrationForm.lastName) }}</div>
+                                </div>
+                                {{ form_row(registrationForm.email) }}
+                                {{ form_row(registrationForm.phone) }}
+                                {{ form_row(registrationForm.plainPassword) }}
+                                {{ form_row(registrationForm.agreeTerms) }}
 
-    <p>Déjà un compte ? <a href="{{ path('app_login') }}">Se connecter</a></p>
+                                <div class="d-grid mt-3">
+                                    <button type="submit" class="btn btn-eh-primary btn-lg">S'inscrire</button>
+                                </div>
+                            {{ form_end(registrationForm) }}
+
+                            <p class="small mt-3 mb-0">
+                                Déjà un compte ? <a href="{{ path('app_login') }}" class="fw-semibold text-eh-primary text-decoration-none">Se connecter</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 {% endblock %}

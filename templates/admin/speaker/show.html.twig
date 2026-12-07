@@ -1,0 +1,46 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}{{ speaker.name }}{% endblock %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <a href="{{ path('admin_speaker_index') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Retour à la liste
+        </a>
+        <div class="d-flex gap-2">
+            <a href="{{ path('admin_speaker_edit', {id: speaker.id}) }}" class="btn btn-sm btn-primary">Modifier</a>
+            {{ include('admin/speaker/_delete_form.html.twig') }}
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <div class="d-flex align-items-center gap-3 mb-3 flex-wrap">
+                {% if speaker.photo %}
+                    <img src="{{ asset('uploads/speakers/' ~ speaker.photo) }}" alt="{{ speaker.name }}" class="rounded-circle object-fit-cover" width="96" height="96">
+                {% endif %}
+                <div>
+                    <h1 class="h3 fw-bold mb-1">{{ speaker.name }}</h1>
+                    <span class="badge bg-primary-subtle text-primary">{{ speaker.events|length }} événement(s)</span>
+                </div>
+            </div>
+
+            <h2 class="h6 fw-bold text-muted">Biographie</h2>
+            <p class="mb-4">{{ speaker.bio|nl2br }}</p>
+
+            <h2 class="h6 fw-bold text-muted">Événements associés</h2>
+            <ul class="list-group list-group-flush">
+                {% for event in speaker.events %}
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <a href="{{ path('app_catalogue_show', {id: event.id}) }}" class="text-decoration-none fw-semibold">
+                            {{ event.title }}
+                        </a>
+                        <span class="small text-muted">{{ event.startDate ? event.startDate|date('d/m/Y') : '' }}</span>
+                    </li>
+                {% else %}
+                    <li class="list-group-item px-0 text-muted">Aucun événement associé.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+{% endblock %}

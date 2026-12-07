@@ -1,19 +1,320 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}Accueil{% endblock %}
+{% block meta_description %}Découvrez et réservez les meilleurs événements en Tunisie : sport, technologie, culture, intervenants vérifiés et avis authentiques sur EventHub.{% endblock %}
 
 {% block body %}
-    <h1>EventHub</h1>
+    {% set categoryLabels = {
+        'Technology': 'Technologie',
+        'Sport': 'Sport',
+        'Culture': 'Culture'
+    } %}
 
-    {% if app.user %}
-    <a href="{{ path('app_profile') }}">Mon profil</a>
-        <p>Bonjour {{ app.user.firstName }} !</p>
-        {% if is_granted('ROLE_ADMIN') %}
-            <a href="{{ path('admin_dashboard') }}">Dashboard admin</a>
-        {% endif %}
-        <a href="{{ path('app_logout') }}">Déconnexion</a>
-    {% else %}
-        <a href="{{ path('app_login') }}">Connexion</a>
-        <a href="{{ path('app_register') }}">Inscription</a>
+    {# Hero Editorial Section #}
+    <section class="hero-eventhub py-5">
+        <div class="container py-lg-5">
+            <div class="row align-items-center gy-4">
+                <div class="col-lg-7">
+                    <span class="badge bg-white bg-opacity-10 border border-white border-opacity-25 text-eh-cyan fw-semibold mb-3 px-3 py-2 rounded-pill">
+                        <i class="bi bi-stars me-1"></i>EventHub Neon Experience
+                    </span>
+                    <h1 class="display-4 fw-bold mb-3 lh-sm">
+                        Découvrez des expériences.<br>
+                        <span class="text-eh-cyan">Créez des souvenirs.</span>
+                    </h1>
+                    <p class="lead text-white-50 mb-4">
+                        Trouvez des événements extraordinaires, connectez-vous avec votre communauté et vivez des moments qui comptent.
+                    </p>
+
+                    <form method="get" action="{{ path('app_catalogue') }}" class="hero-glass-panel p-2 p-md-3 mb-4" data-no-loading="1">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-md-5">
+                                <input type="search" name="search" class="form-control border-0 bg-white bg-opacity-10 text-white hero-search-input" placeholder="Rechercher un événement...">
+                            </div>
+                            <div class="col-md-4">
+                                <select name="category" class="form-select border-0 bg-white bg-opacity-10 text-white hero-search-select">
+                                    <option value="" class="text-dark">Toutes catégories</option>
+                                    {% for category in categories %}
+                                        <option value="{{ category.id }}" class="text-dark">
+                                            {{ categoryLabels[category.name]|default(category.name) }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-3 d-grid">
+                                <button type="submit" class="btn btn-eh-primary fw-semibold py-2">
+                                    <i class="bi bi-search me-1"></i>Explorer
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ path('app_catalogue') }}" class="btn btn-eh-primary btn-lg px-4 fw-semibold">
+                            <i class="bi bi-compass me-2"></i>Trouver mon prochain événement
+                        </a>
+                        {% if not app.user %}
+                            <a href="{{ path('app_register') }}" class="btn btn-outline-light btn-lg px-4">
+                                Créer un compte
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-lg-5 d-none d-lg-block eh-3d-stage">
+                    <div class="hero-glass-panel eh-3d-hero-card p-4 text-center" data-tilt="hero">
+                        <div class="eh-3d-layer-3 mb-2">
+                            <span class="badge bg-eh-soft border border-info border-opacity-25 rounded-pill px-3 py-1 small">
+                                <i class="bi bi-ticket-perforated-fill text-warning me-1"></i>PASS EVENTHUB
+                            </span>
+                        </div>
+                        <div class="eh-3d-layer-2 my-3">
+                            <i class="bi bi-calendar2-week display-2 text-eh-cyan"></i>
+                        </div>
+                        <div class="eh-3d-layer-2">
+                            <h2 class="h4 fw-bold mb-2 text-white">Expériences vérifiées</h2>
+                            <p class="small text-white-50 mb-4">
+                                Conférences tech, tournois sportifs, expositions culturelles : intervenants reconnus et avis authentiques.
+                            </p>
+                        </div>
+                        <div class="row g-2 text-center border-top border-white border-opacity-10 pt-3 eh-3d-layer-1">
+                            <div class="col-4">
+                                <div class="fw-bold fs-5 text-white">{{ categories|length }}</div>
+                                <div class="small text-white-50">Catégories</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="fw-bold fs-5 text-eh-cyan">{{ upcomingCount }}</div>
+                                <div class="small text-white-50">À venir</div>
+                            </div>
+                            <div class="col-4">
+                                <div class="fw-bold fs-5 text-eh-yellow">{{ speakersCount }}</div>
+                                <div class="small text-white-50">Intervenants</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# Événements cette semaine (3 cartes horizontales avec badges) #}
+    <section class="py-5">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+                <div>
+                    <span class="text-eh-primary fw-semibold small text-uppercase">Sélection du moment</span>
+                    <h2 class="h2 fw-bold mb-0">Événements cette semaine</h2>
+                </div>
+                <a href="{{ path('app_catalogue') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                    Tout voir <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            {% if featuredEvents is empty %}
+                {% include 'partials/_empty_state.html.twig' with {
+                    title: 'Aucun événement à venir',
+                    message: 'Revenez bientôt pour découvrir nos prochains rendez-vous.',
+                    ctaUrl: path('app_catalogue'),
+                    ctaLabel: 'Explorer le catalogue'
+                } %}
+            {% else %}
+                {% set highlightBadges = [
+                    {label: 'Plus populaire', class: 'bg-warning text-dark'},
+                    {label: 'Dernières places', class: 'bg-danger text-white'},
+                    {label: 'Nouveau', class: 'bg-info text-dark'}
+                ] %}
+
+                <div class="d-flex flex-column gap-4">
+                    {% for event in featuredEvents %}
+                        {% set badge = highlightBadges[loop.index0]|default({label: 'À la une', class: 'bg-primary text-white'}) %}
+                        <div class="card shadow-sm event-card-eh overflow-hidden">
+                            <div class="row g-0 align-items-stretch">
+                                <div class="col-md-4 col-lg-3">
+                                    {% if event.image %}
+                                        <img src="{{ asset('uploads/events/' ~ event.image) }}" class="w-100 h-100 object-fit-cover" style="min-height: 200px; max-height: 240px;" alt="{{ event.title }}">
+                                    {% else %}
+                                        <div class="event-card-placeholder h-100 d-flex align-items-center justify-content-center" style="min-height: 200px;">
+                                            <i class="bi bi-calendar-event fs-1"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-8 col-lg-9">
+                                    <div class="card-body p-4 d-flex flex-column h-100">
+                                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                            <span class="badge {{ badge.class }} rounded-pill px-3 py-1 fw-semibold">
+                                                <i class="bi bi-lightning-charge-fill me-1"></i>{{ badge.label }}
+                                            </span>
+                                            {% if event.category %}
+                                                <span class="badge bg-eh-soft rounded-pill px-3 py-1">
+                                                    {{ categoryLabels[event.category.name]|default(event.category.name) }}
+                                                </span>
+                                            {% endif %}
+                                            {% if event.venue and event.venue.capacity %}
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">
+                                                    <i class="bi bi-people me-1"></i>{{ event.venue.capacity }} places
+                                                </span>
+                                            {% endif %}
+                                        </div>
+
+                                        <h3 class="h4 fw-bold mb-2">{{ event.title }}</h3>
+                                        <p class="text-muted small mb-3">
+                                            {{ event.description|length > 150 ? event.description|slice(0, 150) ~ '…' : event.description }}
+                                        </p>
+
+                                        <div class="mt-auto d-flex justify-content-between align-items-center flex-wrap gap-3 pt-3 border-top">
+                                            <div class="d-flex flex-wrap gap-3 small text-secondary">
+                                                <span><i class="bi bi-calendar3 text-eh-primary me-1"></i>{{ event.startDate ? event.startDate|date('d/m/Y H:i') : 'Date à définir' }}</span>
+                                                {% if event.venue %}
+                                                    <span><i class="bi bi-geo-alt text-eh-primary me-1"></i>{{ event.venue.city ?: event.venue.name }}</span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <span class="fw-bold fs-4 text-eh-yellow">{{ event.basePrice == 0 ? 'Gratuit' : event.basePrice ~ ' DT' }}</span>
+                                                <a href="{{ path('app_catalogue_show', {id: event.id}) }}" class="btn btn-eh-primary px-4">
+                                                    Voir l’événement <i class="bi bi-arrow-right ms-1"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    {# Catégories #}
+    <section class="py-4">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <div>
+                    <span class="text-eh-primary fw-semibold small text-uppercase">Thématiques</span>
+                    <h2 class="h2 fw-bold mb-0">Explorer par catégorie</h2>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                {% for category in categories %}
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <a href="{{ path('app_catalogue', {category: category.id}) }}" class="text-decoration-none">
+                            <div class="card h-100 shadow-sm category-card-eh p-3 p-md-4 text-center">
+                                <div class="mb-2 text-eh-primary fs-2">
+                                    <i class="bi bi-bookmark-star-fill"></i>
+                                </div>
+                                <h3 class="h6 fw-bold mb-1">{{ categoryLabels[category.name]|default(category.name) }}</h3>
+                                {% if category.description %}
+                                    <p class="small text-muted mb-0">{{ category.description }}</p>
+                                {% endif %}
+                            </div>
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="col-12">
+                        {% include 'partials/_empty_state.html.twig' with {
+                            icon: 'bi-tags',
+                            title: 'Aucune catégorie',
+                            message: 'Aucune catégorie disponible pour le moment.'
+                        } %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    {# Prochains événements (uniquement les événements suivants sans doublon) #}
+    {% if upcomingEvents is not empty %}
+        <section class="py-5">
+            <div class="container">
+                <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+                    <div>
+                        <span class="text-eh-primary fw-semibold small text-uppercase">Agenda</span>
+                        <h2 class="h2 fw-bold mb-0">Autres événements à venir</h2>
+                    </div>
+                    <a href="{{ path('app_catalogue', {sort: 'date_asc'}) }}" class="btn btn-eh-primary btn-sm rounded-pill px-3">
+                        Voir le calendrier <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                    {% for event in upcomingEvents %}
+                        <div class="col">
+                            {% include 'partials/_card_event.html.twig' with {event: event} %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
     {% endif %}
+
+    {# Pourquoi EventHub ? #}
+    <section class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="text-eh-primary fw-semibold small text-uppercase">Notre promesse</span>
+                <h2 class="h2 fw-bold mb-2">Pourquoi choisir EventHub ?</h2>
+                <p class="text-muted mb-0">Une expérience fluide et sécurisée de la découverte jusqu'à l'événement</p>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+                        <div class="rounded-3 bg-eh-soft d-inline-flex align-items-center justify-content-center mb-3" style="width: 48px; height: 48px;">
+                            <i class="bi bi-compass fs-4"></i>
+                        </div>
+                        <h3 class="h6 fw-bold">Découverte rapide</h3>
+                        <p class="small text-muted mb-0">Filtres instantanés par catégorie, mot-clé et date pour trouver votre prochaine sortie.</p>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+                        <div class="rounded-3 bg-eh-soft d-inline-flex align-items-center justify-content-center mb-3" style="width: 48px; height: 48px;">
+                            <i class="bi bi-shield-check fs-4"></i>
+                        </div>
+                        <h3 class="h6 fw-bold">Sécurité renforcée</h3>
+                        <p class="small text-muted mb-0">Protection CSRF, requêtes paramétrées, sessions sécurisées et comptes vérifiés.</p>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+                        <div class="rounded-3 bg-eh-soft d-inline-flex align-items-center justify-content-center mb-3" style="width: 48px; height: 48px;">
+                            <i class="bi bi-mic fs-4"></i>
+                        </div>
+                        <h3 class="h6 fw-bold">Intervenants vérifiés</h3>
+                        <p class="small text-muted mb-0">Consultez les profils et biographies des intervenants avant de réserver votre place.</p>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 p-4">
+                        <div class="rounded-3 bg-eh-soft d-inline-flex align-items-center justify-content-center mb-3" style="width: 48px; height: 48px;">
+                            <i class="bi bi-star-half fs-4"></i>
+                        </div>
+                        <h3 class="h6 fw-bold">Avis authentiques</h3>
+                        <p class="small text-muted mb-0">Notes vérifiées et commentaires modérés par l'équipe pour choisir en toute confiance.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# CTA Banner #}
+    <section class="py-4">
+        <div class="container">
+            <div class="cta-banner-eh p-4 p-lg-5 text-center shadow">
+                <h2 class="h2 fw-bold mb-3">Votre prochaine grande expérience commence ici.</h2>
+                <p class="text-white-50 mb-4 mx-auto" style="max-width: 600px;">
+                    Explorez les événements à venir ou contactez notre équipe pour toute question ou partenariat.
+                </p>
+                <div class="d-flex justify-content-center flex-wrap gap-3">
+                    <a href="{{ path('app_catalogue') }}" class="btn btn-eh-primary btn-lg px-4">
+                        Trouver mon prochain événement
+                    </a>
+                    <a href="{{ path('app_contact') }}" class="btn btn-outline-light btn-lg px-4">
+                        Nous contacter
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
 {% endblock %}
