@@ -250,9 +250,46 @@
                     </ul>
 
                     <div class="d-grid gap-2">
-                        <button type="button" class="btn btn-eh-primary btn-lg" disabled title="Module réservation en cours par le Membre 3">
-                            <i class="bi bi-ticket-perforated me-2"></i>Réserver bientôt disponible
-                        </button>
+                        {% if event.ticketTypes is empty %}
+                            <button type="button" class="btn btn-secondary btn-lg" disabled>
+                                <i class="bi bi-ticket-perforated me-2"></i>Aucun billet disponible
+                            </button>
+                        {% elseif not app.user %}
+                            <a href="{{ path('app_login') }}" class="btn btn-eh-primary btn-lg">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Connectez-vous pour réserver
+                            </a>
+                        {% else %}
+                            <form method="post" action="{{ path('app_reservation_book', {id: event.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('book' ~ event.id) }}">
+
+                                <div class="mb-3">
+                                    <label for="ticket_type_id" class="form-label small fw-semibold">Type de billet</label>
+                                    <select id="ticket_type_id" name="ticket_type_id" class="form-select" required>
+                                        {% for tt in event.ticketTypes %}
+                                            <option value="{{ tt.id }}" {{ tt.quantityAvailable <= 0 ? 'disabled' : '' }}>
+                                                {{ tt.name }} — {{ tt.price }} DT ({{ tt.quantityAvailable }} restantes)
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="quantity" class="form-label small fw-semibold">Quantité (1 à 10)</label>
+                                    <input type="number" id="quantity" name="quantity" class="form-control" min="1" max="10" value="1" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="promo_code" class="form-label small fw-semibold">Code promo (optionnel)</label>
+                                    <input type="text" id="promo_code" name="promo_code" class="form-control text-uppercase" placeholder="Ex: EVENT10">
+                                </div>
+
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-eh-primary btn-lg">
+                                        <i class="bi bi-ticket-perforated me-2"></i>Réserver ma place
+                                    </button>
+                                </div>
+                            </form>
+                        {% endif %}
                     </div>
                 </div>
             </div>

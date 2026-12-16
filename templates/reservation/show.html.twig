@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réservation {{ reservation.reference }}{% endblock %}
+
+{% block body %}
+    {% set event = reservation.ticketType.event %}
+    <div class="container py-5">
+        <div class="mb-3">
+            <a href="{{ path('app_mes_reservations') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                <i class="bi bi-arrow-left me-1"></i>Retour à mes réservations
+            </a>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4 pb-3 border-bottom">
+                        <div>
+                            <span class="badge bg-eh-soft rounded-pill font-monospace mb-2">{{ reservation.reference }}</span>
+                            <h1 class="h3 fw-bold mb-1">{{ event.title }}</h1>
+                            <p class="small text-muted mb-0">
+                                <i class="bi bi-calendar3 me-1"></i>{{ event.startDate ? event.startDate|date('d/m/Y H:i') : '-' }}
+                                {% if event.venue %} · <i class="bi bi-geo-alt me-1"></i>{{ event.venue.name }}{% endif %}
+                            </p>
+                        </div>
+                        <span class="badge {{ reservation.status.badgeClass }} rounded-pill px-3 py-2 fs-6">
+                            {{ reservation.status.label }}
+                        </span>
+                    </div>
+
+                    <ul class="list-group list-group-flush mb-4">
+                        <li class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                            <span class="text-muted">Type de billet</span>
+                            <span class="fw-semibold">{{ reservation.ticketType.name }} ({{ reservation.ticketType.price }} DT)</span>
+                        </li>
+                        <li class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                            <span class="text-muted">Quantité</span>
+                            <span class="fw-semibold">{{ reservation.quantity }}</span>
+                        </li>
+                        {% if reservation.promoCode %}
+                            <li class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                                <span class="text-muted">Code promo</span>
+                                <span class="badge bg-info-subtle text-info-emphasis">{{ reservation.promoCode.code }} (-{{ reservation.promoCode.discountPercent }}%)</span>
+                            </li>
+                        {% endif %}
+                        <li class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                            <span class="text-muted">Total calculé</span>
+                            <span class="fw-bold fs-4 text-eh-yellow">{{ reservation.total }} DT</span>
+                        </li>
+                        {% if reservation.payment %}
+                            <li class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                                <span class="text-muted">Paiement</span>
+                                <span class="fw-semibold">{{ reservation.payment.method }} · {{ reservation.payment.status }} ({{ reservation.payment.paidAt|date('d/m/Y H:i') }})</span>
+                            </li>
+                        {% endif %}
+                    </ul>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        {% if reservation.status.value == 'pending' %}
+                            <a href="{{ path('app_reservation_pay', {id: reservation.id}) }}" class="btn btn-eh-primary">
+                                <i class="bi bi-credit-card me-1"></i>Procéder au paiement
+                            </a>
+                        {% endif %}
+
+                        {% if reservation.status.value != 'cancelled' %}
+                            <form method="post" action="{{ path('app_reservation_cancel', {id: reservation.id}) }}"
+                                  onsubmit="return confirm('Annuler cette réservation et remettre les places en stock ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ reservation.id) }}">
+                                <button type="submit" class="btn btn-outline-danger">
+                                    <i class="bi bi-x-circle me-1"></i>Annuler la réservation
+                                </button>
+                            </form>
+                        {% endif %}
+
+                        <a href="{{ path('app_catalogue_show', {id: event.id}) }}" class="btn btn-outline-secondary ms-auto">
+                            Voir l'événement
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
