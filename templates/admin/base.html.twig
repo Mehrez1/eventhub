@@ -74,6 +74,26 @@
                             <i class="bi bi-chat-square-quote me-2"></i>Avis
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="{{ path('admin_ticket_type_index') }}" class="nav-link {{ currentRoute starts with 'admin_ticket_type' ? 'active' : 'text-white-50' }}">
+                            <i class="bi bi-ticket-perforated me-2"></i>Billets
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ path('admin_promo_code_index') }}" class="nav-link {{ currentRoute starts with 'admin_promo_code' ? 'active' : 'text-white-50' }}">
+                            <i class="bi bi-percent me-2"></i>Codes promo
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ path('admin_reservation_index') }}" class="nav-link {{ currentRoute starts with 'admin_reservation' ? 'active' : 'text-white-50' }}">
+                            <i class="bi bi-journal-check me-2"></i>Réservations
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ path('admin_payment_index') }}" class="nav-link {{ currentRoute starts with 'admin_payment' ? 'active' : 'text-white-50' }}">
+                            <i class="bi bi-credit-card me-2"></i>Paiements
+                        </a>
+                    </li>
                 </ul>
 
                 <hr class="border-secondary my-3">

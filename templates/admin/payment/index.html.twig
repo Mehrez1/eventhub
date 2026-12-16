@@ -1,0 +1,54 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Paiements{% endblock %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Paiements</h1>
+            <p class="text-muted mb-0">{{ payments|length }} paiement(s) enregistré(s)</p>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Réservation</th>
+                        <th>Client</th>
+                        <th>Montant</th>
+                        <th>Méthode</th>
+                        <th>Statut</th>
+                        <th>Date</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in payments %}
+                        <tr>
+                            <td>{{ p.id }}</td>
+                            <td class="font-monospace fw-bold">
+                                <a href="{{ path('admin_reservation_show', {id: p.reservation.id}) }}">{{ p.reservation.reference }}</a>
+                            </td>
+                            <td>{{ p.reservation.user.email }}</td>
+                            <td class="fw-bold">{{ p.amount }} DT</td>
+                            <td>{{ p.method }}</td>
+                            <td><span class="badge {{ p.status == 'paid' ? 'bg-success' : 'bg-secondary' }}">{{ p.status }}</span></td>
+                            <td class="small text-muted">{{ p.paidAt|date('d/m/Y H:i') }}</td>
+                            <td class="text-end">
+                                <form method="post" action="{{ path('admin_payment_delete', {id: p.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer ce paiement ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ p.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="8" class="text-center text-muted py-4">Aucun paiement enregistré.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}
