@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}PromoCode index{% endblock %}
+
+{% block body %}
+    <h1>PromoCode index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Code</th>
+                <th>DiscountPercent</th>
+                <th>ExpiresAt</th>
+                <th>UsageMax</th>
+                <th>UsedCount</th>
+                <th>IsActive</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for promo_code in promo_codes %}
+            <tr>
+                <td>{{ promo_code.id }}</td>
+                <td>{{ promo_code.code }}</td>
+                <td>{{ promo_code.discountPercent }}</td>
+                <td>{{ promo_code.expiresAt ? promo_code.expiresAt|date('Y-m-d H:i:s') : '' }}</td>
+                <td>{{ promo_code.usageMax }}</td>
+                <td>{{ promo_code.usedCount }}</td>
+                <td>{{ promo_code.isActive ? 'Yes' : 'No' }}</td>
+                <td>
+                    <a href="{{ path('app_promo_code_show', {'id': promo_code.id}) }}">show</a>
+                    <a href="{{ path('app_promo_code_edit', {'id': promo_code.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="8">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_promo_code_new') }}">Create new</a>
+{% endblock %}
