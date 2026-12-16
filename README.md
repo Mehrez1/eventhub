@@ -7,17 +7,19 @@ L'application comporte deux parties :
 Partie client : inscription, connexion, catalogue d'événements, réservation, historique des réservations.
 Partie admin (/admin, rôle ROLE_ADMIN) : gestion du catalogue, des réservations, des clients et statistiques.
 Équipe
-Membre	Responsabilités	Entités
-Membre 1 – Mehrez Maiz	Sécurité et utilisateurs, gestion des clients (admin), dashboard statistiques	User
-Membre 2 – Dhia Barsaoui compléter	Catalogue : CRUD admin, pages client, recherche et filtres, uploads	Category, Venue, Event
-Membre 3 – Ahmed Dali compléter	Réservations, codes promo, paiement simulé, « Mes réservations »	TicketType, Reservation, Payment, PromoCode
-Membre 4 – Achref Saidani compléter	Templates, page d'accueil, intervenants et avis, responsive, déploiement	Speaker, Review
+| Membre | Responsabilités | Entités |
+| --- | --- | --- |
+| Membre 1 – Mehrez Maiz | Sécurité et utilisateurs, gestion des clients (admin), dashboard statistiques | User |
+| Membre 2 – Dhia Barsaoui | Catalogue : CRUD admin, pages client, recherche et filtres, uploads | Category, Venue, Event |
+| Membre 3 – Ahmed Dali | Réservations, codes promo, paiement simulé, « Mes réservations » | TicketType, Reservation, Payment, PromoCode |
+| Membre 4 – Achref Saidani | Templates, page d'accueil, intervenants et avis, responsive, déploiement | Speaker, Review |
+
 Technologies
-PHP 8.3+ et Symfony 6.4 (LTS), Doctrine ORM, Twig
+PHP 8.3+ (ou 8.2+ avec VichUploader 2.x) et Symfony 6.4 (LTS), Doctrine ORM, Twig
 MySQL 8 / MariaDB
-Bootstrap 5 (client) et template admin (à confirmer)
+Bootstrap 5 (client et administration)
 Chart.js pour les statistiques
-Bundles : symfonycasts/verify-email-bundle, symfonycasts/reset-password-bundle, symfony/rate-limiter, doctrine/doctrine-fixtures-bundle, fakerphp/faker, knplabs/knp-paginator-bundle, vich/uploader-bundle (selon l'avancement)
+Bundles : symfonycasts/verify-email-bundle, symfonycasts/reset-password-bundle, symfony/rate-limiter, doctrine/doctrine-fixtures-bundle, fakerphp/faker, knplabs/knp-paginator-bundle, vich/uploader-bundle
 Git / GitHub
 Prérequis
 PHP 8.3 ou plus (VichUploader 3 l'exige), avec les extensions intl, pdo_mysql, mbstring, openssl, curl, fileinfo, gd, zip
@@ -65,14 +67,19 @@ sql
 UPDATE user SET is_verified = 1;
 Fonctionnalités
 Partie client
-Inscription avec règles de mot de passe (8 caractères minimum, minuscule, majuscule, chiffre) et vérification de l'email par lien signé
-Connexion, déconnexion, mot de passe oublié
-Profil : modification des informations, changement de mot de passe (ancien mot de passe exigé)
-Catalogue d'événements, recherche et filtres, réservation, « Mes réservations » (en cours, Membres 2 et 3)
+- Inscription avec règles de mot de passe (8 caractères minimum, minuscule, majuscule, chiffre) et vérification de l'email par lien signé
+- Connexion, déconnexion, mot de passe oublié
+- Profil : modification des informations, changement de mot de passe (ancien mot de passe exigé), historique des avis et onglet réservations
+- Catalogue d'événements : recherche, filtres (catégorie, ville, période, tarif), tri, vue grille/liste, pagination Bootstrap 5
+- Page détail d'événement : intervenants, avis et note moyenne en étoiles, publication d'avis (1 par utilisateur/événement), choix de billet, code promo et réservation
+- Paiement simulé et « Mes réservations » (`/mes-reservations`) : suivi, détail et annulation avec remise en stock (protégé par `ReservationVoter`)
+- Page contact (`/contact`) avec sujets prédéfinis et protection anti-spam (honeypot + délai) et pages d'erreur personnalisées (403 / 404 / 500)
+
 Partie admin
-Gestion des clients : liste paginée, recherche, détail, activation / désactivation, suppression
-Dashboard : nombre de clients, comptes actifs et désactivés, nouveaux inscrits, inscriptions par mois (Chart.js)
-Gestion du catalogue, des réservations et statistiques complètes (en cours)
+- Gestion des clients : liste paginée, recherche, détail avec historique des réservations, activation / désactivation, suppression
+- Dashboard : KPIs clients, événements, intervenants, avis, note moyenne et graphiques Chart.js
+- Gestion du catalogue : événements, catégories, lieux, intervenants (`Speaker`) et modération des avis (`Review`)
+- Gestion des réservations : types de billets (`TicketType`), codes promo (`PromoCode`), réservations (filtrables par statut/recherche, changement de statut) et paiements (`Payment`)
 Sécurité
 Menace	Mesure
 XSS	Échappement automatique de Twig (aucun |raw sur du contenu utilisateur), validation des entrées, en-tête Content-Security-Policy
@@ -96,12 +103,15 @@ Chaque membre commite avec son propre compte, avec des messages clairs (feat:, f
 Une seule personne à la fois pousse une migration ; toujours faire git pull origin develop avant d'en créer une
 Structure du projet
 src/
+  Command/            commandes console (app:seed-demo)
   Controller/         contrôleurs client
   Controller/Admin/   contrôleurs de l'administration
   Entity/             entités Doctrine
+  Enum/               énumérations (ReservationStatus)
   Form/               formulaires
   Repository/         requêtes Doctrine
-  Security/           UserChecker, EmailVerifier
+  Security/           UserChecker, EmailVerifier, ReservationVoter
+  Service/            logique métier (ReservationService)
   EventSubscriber/    en-têtes de sécurité, expiration d'inactivité
   DataFixtures/       données de démonstration
 templates/            vues Twig
@@ -148,3 +158,5 @@ php bin/console cache:clear --env=prod
 4. **Autorisation (RBAC)** : Accéder à `/admin`, `/admin/speakers` ou `/admin/reviews` avec le compte `client@eventhub.com` → erreur **403 Accès refusé** (page personnalisée).
 5. **Upload sécurisé** : Tenter d'uploader un fichier `.php` ou une image > 2 Mo dans `/admin/speakers/new` → refusé par la contrainte `Assert\Image` + renommage aléatoire (`SmartUniqueNamer`).
 6. **Contrainte métier** : Tenter de poster un deuxième avis sur un même événement avec le même compte → bloqué côté interface et validé côté entité (`UNIQ_REVIEW_USER_EVENT`).
+7. **Protection IDOR (Réservations)** : Tenter d'accéder à `/mes-reservations/{id}` ou d'annuler la réservation d'un autre utilisateur → bloqué par `ReservationVoter` (erreur **403**).
+8. **Calcul serveur & Stock** : Le prix et le total sont toujours recalculés côté serveur dans `ReservationService` (transaction avec verrou pessimiste), un code promo expiré (`EXPIRED15`) est refusé et l'annulation remet les places en stock.
