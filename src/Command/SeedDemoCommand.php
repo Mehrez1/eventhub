@@ -4,12 +4,17 @@ namespace App\Command;
 
 use App\Entity\Category;
 use App\Entity\Event;
+use App\Entity\PromoCode;
 use App\Entity\Review;
 use App\Entity\Speaker;
+use App\Entity\TicketType;
 use App\Entity\User;
 use App\Entity\Venue;
+use App\Repository\CategoryRepository;
 use App\Repository\EventRepository;
+use App\Repository\PromoCodeRepository;
 use App\Repository\UserRepository;
+use App\Repository\VenueRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -28,6 +33,9 @@ class SeedDemoCommand extends Command
         private UserPasswordHasherInterface $hasher,
         private UserRepository $userRepository,
         private EventRepository $eventRepository,
+        private CategoryRepository $categoryRepository,
+        private VenueRepository $venueRepository,
+        private PromoCodeRepository $promoCodeRepository,
     ) {
         parent::__construct();
     }
@@ -166,6 +174,54 @@ class SeedDemoCommand extends Command
             $r2 = (new Review())->setEvent($e1)->setUser($client)->setRating(4)->setComment('Super ambiance au stade, très belle organisation.');
             $this->em->persist($r1);
             $this->em->persist($r2);
+        }
+
+        $this->em->flush();
+
+        // Compléter les 4 événements supplémentaires + images si absents
+        $extraEvents = [
+            ['Festival de cinéma', 'Projection de films indépendants et rencontres avec des réalisateurs.', '2027-06-15 18:00:00', '2027-06-15 23:00:00', 25.0, 'Culture', 'Centre Culturel', 'event-cinema.jpg'],
+            ['Marathon de Sousse', 'Course annuelle ouverte à tous les niveaux le long du littoral.', '2027-07-10 08:00:00', '2027-07-10 13:00:00', 10.0, 'Sport', 'Stade Olympique', 'event-marathon.jpg'],
+            ['Atelier de photographie', 'Apprenez les bases de la photographie artistique en studio.', '2027-08-05 14:00:00', '2027-08-05 18:00:00', 40.0, 'Culture', 'Centre Culturel', 'event-photo.jpg'],
+            ['Salon des nouvelles technologies', 'Un salon présentant les innovations, la robotique et le cloud.', '2027-09-20 09:00:00', '2027-09-20 18:00:00', 30.0, 'Technology', 'Technopole', 'event-tech.jpg'],
+        ];
+
+        foreach ($extraEvents as [$title, $desc, $start, $end, $price, $catName, $venueName, $img]) {
+            if ($this->eventRepository->findOneBy(['title' => $title]) === null) {
+                $cat = $this->categoryRepository->findOneBy(['name' => $catName]);
+                $venue = $this->venueRepository->findOneBy(['name' => $venueName]);
+                if ($cat && $venue) {
+                    $ev = (new Event())
+                        ->setTitle($title)
+                        ->setDescription($desc)
+                        ->setStartDate(new \DateTime($start))
+                        ->setEndDate(new \DateTime($end))
+                        ->setBasePrice($price)
+                        ->setStatus('Published')
+                        ->setImage($img)
+                        ->setCategory($cat)
+                        ->setVenue($venue);
+                    $this->em->persist($ev);
+                }
+            }
+        }
+        $this->em->flush();
+
+        // Ajouter les types de billets manquants pour chaque événement
+        foreach ($this->eventRepository->findAll() as $ev) {
+            if ($ev->getTicketTypes()->isEmpty()) {
+                $base = (float) ($ev->getBasePrice() ?? 20.0);
+                $this->em->persist((new TicketType())->setEvent($ev)->setName('Standard')->setPrice(number_format($base, 2, '.', ''))->setQuantityAvailable(100));
+                $this->em->persist((new TicketType())->setEvent($ev)->setName('VIP')->setPrice(number_format($base * 2, 2, '.', ''))->setQuantityAvailable(25));
+                $this->em->persist((new TicketType())->setEvent($ev)->setName('Étudiant')->setPrice(number_format(max(0, $base * 0.7), 2, '.', ''))->setQuantityAvailable(50));
+            }
+        }
+
+        // Ajouter les codes promo de démonstration si absents
+        if ($this->promoCodeRepository->count([]) === 0) {
+            $this->em->persist((new PromoCode())->setCode('EVENT10')->setDiscountPercent(10)->setExpiresAt(new \DateTimeImmutable('+6 months'))->setUsageMax(100)->setIsActive(true));
+            $this->em->persist((new PromoCode())->setCode('WELCOME20')->setDiscountPercent(20)->setExpiresAt(new \DateTimeImmutable('+3 months'))->setUsageMax(50)->setIsActive(true));
+            $this->em->persist((new PromoCode())->setCode('VIP30')->setDiscountPercent(30)->setExpiresAt(new \DateTimeImmutable('+2 months'))->setUsageMax(20)->setIsActive(true));
         }
 
         $this->em->flush();

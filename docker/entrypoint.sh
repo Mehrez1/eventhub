@@ -8,10 +8,11 @@ mkdir -p /var/www/html/public/uploads/events /var/www/html/public/uploads/venues
 if [ -d /var/www/html/public/images/demo ]; then
     cp -n /var/www/html/public/images/demo/*.jpg /var/www/html/public/uploads/events/ 2>/dev/null || true
 fi
-chown -R www-data:www-data /var/www/html/var /var/www/html/public/uploads
 
 php bin/console doctrine:migrations:migrate --no-interaction --env=prod || true
 php bin/console app:seed-demo --env=prod || true
 php bin/console cache:clear --env=prod
+
+chown -R www-data:www-data /var/www/html/var /var/www/html/public/uploads
 
 exec "$@"
