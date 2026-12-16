@@ -81,10 +81,17 @@ class Event
     #[ORM\OneToMany(targetEntity: Review::class, mappedBy: 'event', orphanRemoval: true)]
     private Collection $reviews;
 
+    /**
+     * @var Collection<int, TicketType>
+     */
+    #[ORM\OneToMany(targetEntity: TicketType::class, mappedBy: 'event', orphanRemoval: true)]
+    private Collection $ticketTypes;
+
     public function __construct()
     {
         $this->speakers = new ArrayCollection();
         $this->reviews = new ArrayCollection();
+        $this->ticketTypes = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -259,5 +266,34 @@ class Event
     public function getReviews(): Collection
     {
         return $this->reviews;
+    }
+
+    /**
+     * @return Collection<int, TicketType>
+     */
+    public function getTicketTypes(): Collection
+    {
+        return $this->ticketTypes;
+    }
+
+    public function addTicketType(TicketType $ticketType): static
+    {
+        if (!$this->ticketTypes->contains($ticketType)) {
+            $this->ticketTypes->add($ticketType);
+            $ticketType->setEvent($this);
+        }
+
+        return $this;
+    }
+
+    public function removeTicketType(TicketType $ticketType): static
+    {
+        if ($this->ticketTypes->removeElement($ticketType)) {
+            if ($ticketType->getEvent() === $this) {
+                $ticketType->setEvent(null);
+            }
+        }
+
+        return $this;
     }
 }

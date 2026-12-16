@@ -466,3 +466,39 @@ main {
     opacity: 1;
     visibility: visible;
 }
+
+/* Pagination Bootstrap 5 EventHub */
+.pagination {
+    gap: 0.4rem;
+}
+
+.pagination .page-link {
+    border-radius: 999px !important;
+    min-width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    border-color: var(--eh-card-border);
+    color: var(--eh-text);
+    background-color: var(--eh-surface);
+    transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.pagination .page-link:hover {
+    border-color: var(--eh-primary);
+    color: var(--eh-primary);
+    transform: translateY(-2px);
+}
+
+.pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(124, 58, 237, 0.35);
+}
+
+.pagination .page-item.disabled .page-link {
+    opacity: 0.45;
+}

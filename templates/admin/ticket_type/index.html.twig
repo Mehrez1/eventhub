@@ -1,0 +1,56 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Types de billets{% endblock %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Types de billets</h1>
+            <p class="text-muted mb-0">{{ ticketTypes|length }} type(s) de billet</p>
+        </div>
+        <a href="{{ path('admin_ticket_type_new') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Nouveau billet
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Événement</th>
+                        <th>Nom</th>
+                        <th>Prix</th>
+                        <th>Stock restant</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tt in ticketTypes %}
+                        <tr>
+                            <td>{{ tt.id }}</td>
+                            <td class="fw-semibold">{{ tt.event.title }}</td>
+                            <td>{{ tt.name }}</td>
+                            <td>{{ tt.price }} DT</td>
+                            <td>
+                                <span class="badge {{ tt.quantityAvailable > 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' }}">
+                                    {{ tt.quantityAvailable }}
+                                </span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a href="{{ path('admin_ticket_type_edit', {id: tt.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                <form method="post" action="{{ path('admin_ticket_type_delete', {id: tt.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer ce type de billet ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tt.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="6" class="text-center text-muted py-4">Aucun type de billet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

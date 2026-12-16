@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Paiement — {{ reservation.reference }}{% endblock %}
+
+{% block body %}
+    {% set event = reservation.ticketType.event %}
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <span class="badge bg-eh-soft rounded-pill font-monospace mb-2">{{ reservation.reference }}</span>
+                        <h1 class="h3 fw-bold mb-1">Paiement simulé</h1>
+                        <p class="text-muted small mb-0">{{ event.title }} · {{ reservation.ticketType.name }} × {{ reservation.quantity }}</p>
+                    </div>
+
+                    <div class="p-3 rounded-3 bg-body-tertiary border d-flex justify-content-between align-items-center mb-4">
+                        <span class="fw-semibold">Montant total à régler</span>
+                        <span class="fs-3 fw-bold text-eh-yellow">{{ reservation.total }} DT</span>
+                    </div>
+
+                    <form method="post">
+                        <input type="hidden" name="_token" value="{{ csrf_token('pay' ~ reservation.id) }}">
+
+                        <div class="mb-3">
+                            <label for="method" class="form-label fw-semibold">Méthode de paiement</label>
+                            <select id="method" name="method" class="form-select">
+                                <option value="Carte bancaire">Carte bancaire (simulée)</option>
+                                <option value="Carte e-Dinar">Carte e-Dinar (simulée)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="card_number" class="form-label fw-semibold">Numéro de carte fictif</label>
+                            <input type="text" id="card_number" class="form-control" value="4242 4242 4242 4242" readonly>
+                            <div class="form-text">Environnement de démonstration — aucun débit réel.</div>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-eh-primary btn-lg">
+                                <i class="bi bi-shield-check me-2"></i>Payer {{ reservation.total }} DT
+                            </button>
+                            <a href="{{ path('app_reservation_show', {id: reservation.id}) }}" class="btn btn-outline-secondary">
+                                Annuler et revenir
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

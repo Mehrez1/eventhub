@@ -1,0 +1,43 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Réservation {{ reservation.reference }}{% endblock %}
+
+{% block body %}
+    <div class="mb-3">
+        <a href="{{ path('admin_reservation_index') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Retour à la liste
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                <div>
+                    <h1 class="h4 fw-bold font-monospace mb-1">{{ reservation.reference }}</h1>
+                    <span class="badge {{ reservation.status.badgeClass }}">{{ reservation.status.label }}</span>
+                </div>
+                <form method="post" action="{{ path('admin_reservation_status', {id: reservation.id}) }}" class="d-flex gap-2">
+                    <input type="hidden" name="_token" value="{{ csrf_token('status' ~ reservation.id) }}">
+                    <select name="status" class="form-select form-select-sm w-auto">
+                        <option value="pending" {{ reservation.status.value == 'pending' ? 'selected' : '' }}>En attente</option>
+                        <option value="confirmed" {{ reservation.status.value == 'confirmed' ? 'selected' : '' }}>Confirmée</option>
+                        <option value="cancelled" {{ reservation.status.value == 'cancelled' ? 'selected' : '' }}>Annulée</option>
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-primary">Mettre à jour</button>
+                </form>
+            </div>
+
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item px-0"><strong>Client :</strong> {{ reservation.user.firstName }} {{ reservation.user.lastName }} ({{ reservation.user.email }})</li>
+                <li class="list-group-item px-0"><strong>Événement :</strong> {{ reservation.ticketType.event.title }}</li>
+                <li class="list-group-item px-0"><strong>Billet :</strong> {{ reservation.ticketType.name }} × {{ reservation.quantity }}</li>
+                <li class="list-group-item px-0"><strong>Code promo :</strong> {{ reservation.promoCode ? reservation.promoCode.code ~ ' (-' ~ reservation.promoCode.discountPercent ~ '%)' : 'Aucun' }}</li>
+                <li class="list-group-item px-0"><strong>Total :</strong> {{ reservation.total }} DT</li>
+                <li class="list-group-item px-0"><strong>Date :</strong> {{ reservation.createdAt|date('d/m/Y H:i') }}</li>
+                {% if reservation.payment %}
+                    <li class="list-group-item px-0"><strong>Paiement :</strong> {{ reservation.payment.amount }} DT · {{ reservation.payment.method }} ({{ reservation.payment.status }})</li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+{% endblock %}

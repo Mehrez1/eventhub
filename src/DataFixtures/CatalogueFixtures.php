@@ -17,6 +17,7 @@ class CatalogueFixtures extends Fixture implements FixtureGroupInterface
     {
         return ['catalogue'];
     }
+
     public function __construct(
         private CategoryRepository $categoryRepository,
         private VenueRepository $venueRepository
@@ -27,15 +28,26 @@ class CatalogueFixtures extends Fixture implements FixtureGroupInterface
     {
         // 1. Créer les catégories si elles n'existent pas
         $categoriesData = [
-            'Sport' => ['description' => 'Événements sportifs', 'icon' => 'Sport'],
-            'Technology' => ['description' => 'Événements technologiques', 'icon' => 'Technology'],
-            'Culture' => ['description' => 'Événements culturels', 'icon' => 'Culture'],
+            'Sport' => [
+                'description' => 'Événements sportifs',
+                'icon' => 'Sport',
+            ],
+            'Technology' => [
+                'description' => 'Événements technologiques',
+                'icon' => 'Technology',
+            ],
+            'Culture' => [
+                'description' => 'Événements culturels',
+                'icon' => 'Culture',
+            ],
         ];
 
         $categories = [];
 
         foreach ($categoriesData as $name => $data) {
-            $category = $this->categoryRepository->findOneBy(['name' => $name]);
+            $category = $this->categoryRepository->findOneBy([
+                'name' => $name,
+            ]);
 
             if (!$category) {
                 $category = new Category();
@@ -74,7 +86,9 @@ class CatalogueFixtures extends Fixture implements FixtureGroupInterface
         $venues = [];
 
         foreach ($venuesData as $name => $data) {
-            $venue = $this->venueRepository->findOneBy(['name' => $name]);
+            $venue = $this->venueRepository->findOneBy([
+                'name' => $name,
+            ]);
 
             if (!$venue) {
                 $venue = new Venue();
@@ -121,11 +135,49 @@ class CatalogueFixtures extends Fixture implements FixtureGroupInterface
                 'category' => 'Culture',
                 'venue' => 'Centre Culturel',
             ],
+            [
+                'title' => 'Festival de cinéma',
+                'description' => 'Un festival dédié aux films et aux œuvres cinématographiques.',
+                'start' => '2027-06-15 10:00:00',
+                'end' => '2027-06-15 20:00:00',
+                'price' => 25,
+                'category' => 'Culture',
+                'venue' => 'Centre Culturel',
+            ],
+            [
+                'title' => 'Marathon de Sousse',
+                'description' => 'Une compétition sportive ouverte aux passionnés de course à pied.',
+                'start' => '2027-07-10 08:00:00',
+                'end' => '2027-07-10 13:00:00',
+                'price' => 10,
+                'category' => 'Sport',
+                'venue' => 'Stade Olympique',
+            ],
+            [
+                'title' => 'Atelier de photographie',
+                'description' => 'Un atelier pratique pour apprendre les techniques de photographie.',
+                'start' => '2027-08-05 09:00:00',
+                'end' => '2027-08-05 16:00:00',
+                'price' => 15,
+                'category' => 'Culture',
+                'venue' => 'Centre Culturel',
+            ],
+            [
+                'title' => 'Salon des nouvelles technologies',
+                'description' => 'Un salon présentant les innovations et les nouvelles technologies.',
+                'start' => '2027-09-20 09:00:00',
+                'end' => '2027-09-20 18:00:00',
+                'price' => 30,
+                'category' => 'Technology',
+                'venue' => 'Technopole',
+            ],
         ];
 
         foreach ($eventsData as $data) {
             $existingEvent = $manager->getRepository(Event::class)
-                ->findOneBy(['title' => $data['title']]);
+                ->findOneBy([
+                    'title' => $data['title'],
+                ]);
 
             if ($existingEvent) {
                 continue;

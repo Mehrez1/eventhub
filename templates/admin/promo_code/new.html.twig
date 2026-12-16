@@ -1,0 +1,20 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Nouveau code promo{% endblock %}
+
+{% block body %}
+    <div class="mb-3">
+        <a href="{{ path('admin_promo_code_index') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Retour à la liste
+        </a>
+    </div>
+    <div class="card border-0 shadow-sm" style="max-width: 640px;">
+        <div class="card-header bg-white fw-semibold">Créer un code promo</div>
+        <div class="card-body">
+            {{ form_start(form) }}
+                {{ form_widget(form) }}
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}
