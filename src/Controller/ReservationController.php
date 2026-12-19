@@ -11,6 +11,7 @@ use App\Repository\ReservationRepository;
 use App\Repository\TicketTypeRepository;
 use App\Security\Voter\ReservationVoter;
 use App\Service\ReservationService;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -36,10 +37,21 @@ final class ReservationController extends AbstractController
         Event $event,
         Request $request,
         TicketTypeRepository $ticketTypeRepository,
-        ReservationService $reservationService
+        ReservationService $reservationService,
+        LoggerInterface $logger
     ): Response {
         if (!$this->isCsrfTokenValid('book' . $event->getId(), (string) $request->request->get('_token'))) {
             $this->addFlash('danger', 'Jeton CSRF invalide.');
+
+            return $this->redirectToRoute('app_catalogue_show', ['id' => $event->getId()]);
+        }
+
+        $closedStatuses = ['cancelled', 'canceled', 'draft', 'annulé', 'annule', 'brouillon'];
+        if (
+            in_array(mb_strtolower((string) $event->getStatus()), $closedStatuses, true)
+            || ($event->getEndDate() !== null && $event->getEndDate() < new \DateTime())
+        ) {
+            $this->addFlash('danger', 'Cet événement n\'est plus ouvert à la réservation.');
 
             return $this->redirectToRoute('app_catalogue_show', ['id' => $event->getId()]);
         }
@@ -70,11 +82,15 @@ final class ReservationController extends AbstractController
             $this->addFlash('success', 'Réservation créée (' . $reservation->getReference() . '). Finalisez votre paiement.');
 
             return $this->redirectToRoute('app_reservation_pay', ['id' => $reservation->getId()]);
-        } catch (\Throwable $e) {
+        } catch (\DomainException|\InvalidArgumentException $e) {
+            // Messages métier destinés à l'utilisateur (stock, code promo, quantité...)
             $this->addFlash('danger', $e->getMessage());
-
-            return $this->redirectToRoute('app_catalogue_show', ['id' => $event->getId()]);
+        } catch (\Throwable $e) {
+            $logger->error('Échec de création de réservation', ['exception' => $e]);
+            $this->addFlash('danger', 'Une erreur est survenue. Veuillez réessayer.');
         }
+
+        return $this->redirectToRoute('app_catalogue_show', ['id' => $event->getId()]);
     }
 
     #[Route('/mes-reservations/{id}', name: 'app_reservation_show', requirements: ['id' => '\d+'], methods: ['GET'])]
@@ -91,7 +107,8 @@ final class ReservationController extends AbstractController
     public function pay(
         Reservation $reservation,
         Request $request,
-        ReservationService $reservationService
+        ReservationService $reservationService,
+        LoggerInterface $logger
     ): Response {
         if ($reservation->getStatus() === ReservationStatus::CANCELLED) {
             $this->addFlash('danger', 'Cette réservation est annulée.');
@@ -120,8 +137,11 @@ final class ReservationController extends AbstractController
                 $this->addFlash('success', 'Paiement confirmé ! Votre réservation ' . $reservation->getReference() . ' est validée.');
 
                 return $this->redirectToRoute('app_reservation_show', ['id' => $reservation->getId()]);
-            } catch (\Throwable $e) {
+            } catch (\DomainException $e) {
                 $this->addFlash('danger', $e->getMessage());
+            } catch (\Throwable $e) {
+                $logger->error('Échec du paiement simulé', ['exception' => $e]);
+                $this->addFlash('danger', 'Une erreur est survenue. Veuillez réessayer.');
             }
         }
 

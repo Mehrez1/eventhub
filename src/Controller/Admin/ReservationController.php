@@ -68,6 +68,12 @@ final class ReservationController extends AbstractController
             return $this->redirectToRoute('admin_reservation_show', ['id' => $reservation->getId()]);
         }
 
+        if ($reservation->getStatus() === ReservationStatus::CANCELLED && $newStatus !== ReservationStatus::CANCELLED) {
+            $this->addFlash('danger', 'Une réservation annulée ne peut pas être réactivée : le stock a été remis en vente.');
+
+            return $this->redirectToRoute('admin_reservation_show', ['id' => $reservation->getId()]);
+        }
+
         if ($newStatus === ReservationStatus::CANCELLED) {
             $reservationService->cancelReservation($reservation);
         } elseif ($newStatus === ReservationStatus::CONFIRMED) {
@@ -83,12 +89,22 @@ final class ReservationController extends AbstractController
     }
 
     #[Route('/{id}/delete', name: 'admin_reservation_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function delete(Reservation $reservation, Request $request, EntityManagerInterface $em): Response
+    public function delete(
+        Reservation $reservation,
+        Request $request,
+        EntityManagerInterface $em,
+        ReservationService $reservationService
+    ): Response
     {
         if (!$this->isCsrfTokenValid('delete' . $reservation->getId(), (string) $request->request->get('_token'))) {
             $this->addFlash('danger', 'Jeton CSRF invalide.');
 
             return $this->redirectToRoute('admin_reservation_index');
+        }
+
+        // Remet les places en stock (et le code promo) avant la suppression
+        if ($reservation->getStatus() !== ReservationStatus::CANCELLED) {
+            $reservationService->cancelReservation($reservation);
         }
 
         $em->remove($reservation);

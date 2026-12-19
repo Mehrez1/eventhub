@@ -15,6 +15,11 @@ use Doctrine\ORM\EntityManagerInterface;
 
 class ReservationService
 {
+    /** Nombre maximal de réservations en attente de paiement par utilisateur. */
+    private const MAX_PENDING_PER_USER = 3;
+    /** Une réservation non payée libère ses places au bout de ce délai. */
+    private const PENDING_TTL_MINUTES = 30;
+
     public function __construct(
         private EntityManagerInterface $em,
         private PromoCodeRepository $promoCodeRepository,
@@ -30,6 +35,15 @@ class ReservationService
     ): Reservation {
         if ($quantity < 1 || $quantity > 10) {
             throw new \InvalidArgumentException('La quantité doit être comprise entre 1 et 10.');
+        }
+
+        $this->releaseExpiredPending();
+
+        if ($this->reservationRepository->countPendingByUser($user) >= self::MAX_PENDING_PER_USER) {
+            throw new \DomainException(sprintf(
+                'Vous avez déjà %d réservations en attente de paiement. Payez-les ou annulez-les avant d\'en créer une nouvelle.',
+                self::MAX_PENDING_PER_USER
+            ));
         }
 
         return $this->em->wrapInTransaction(function () use ($user, $ticketType, $quantity, $promoCodeInput): Reservation {
@@ -72,6 +86,22 @@ class ReservationService
 
             return $reservation;
         });
+    }
+
+    /**
+     * Annule les réservations non payées depuis trop longtemps et remet leurs places en stock.
+     */
+    public function releaseExpiredPending(): int
+    {
+        $before = new \DateTimeImmutable(sprintf('-%d minutes', self::PENDING_TTL_MINUTES));
+        $released = 0;
+
+        foreach ($this->reservationRepository->findExpiredPending($before) as $reservation) {
+            $this->cancelReservation($reservation);
+            ++$released;
+        }
+
+        return $released;
     }
 
     public function confirmPayment(Reservation $reservation, string $method = 'Carte bancaire'): Payment
