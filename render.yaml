@@ -16,6 +16,10 @@ services:
       # et les nouveaux comptes ne peuvent pas se connecter.
       - key: MAILER_DSN
         sync: false
+      # "off" : les comptes sont confirmés à l'inscription (le plan gratuit de Render bloque
+      # l'envoi d'emails par SMTP). Passer à "on" dès qu'un service d'envoi fonctionne.
+      - key: EMAIL_VERIFICATION
+        value: "off"
       - key: ADMIN_PASSWORD
         sync: false
       - key: CLIENT_PASSWORD

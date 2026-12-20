@@ -42,10 +42,19 @@ class RegistrationController extends AbstractController
             $plainPassword = $form->get('plainPassword')->getData();
             $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
 
+            // Mode démonstration (EMAIL_VERIFICATION=off) : aucun service d'envoi d'emails
+            // n'est disponible, le compte est confirmé directement. Par défaut : vérification active.
+            $verificationRequired = $this->emailVerificationRequired();
+            if (!$verificationRequired) {
+                $user->setIsVerified(true);
+            }
+
             $entityManager->persist($user);
             $entityManager->flush();
 
-            if ($this->sendVerificationEmail($user)) {
+            if (!$verificationRequired) {
+                $this->addFlash('success', 'Compte créé. Vous pouvez maintenant vous connecter.');
+            } elseif ($this->sendVerificationEmail($user)) {
                 $this->addFlash('success', 'Compte créé. Un email de confirmation vous a été envoyé : cliquez sur le lien pour activer votre compte.');
             } else {
                 $this->addFlash('danger', 'Compte créé, mais l\'email n\'a pas pu être envoyé. Utilisez « Renvoyer l\'email de confirmation ».');
@@ -103,6 +112,13 @@ class RegistrationController extends AbstractController
         }
 
         return $this->render('registration/resend.html.twig');
+    }
+
+    private function emailVerificationRequired(): bool
+    {
+        $value = $_SERVER['EMAIL_VERIFICATION'] ?? $_ENV['EMAIL_VERIFICATION'] ?? getenv('EMAIL_VERIFICATION');
+
+        return !is_string($value) || strtolower(trim($value)) !== 'off';
     }
 
     private function sendVerificationEmail(User $user): bool
