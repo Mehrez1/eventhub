@@ -56,8 +56,8 @@ doctrine:fixtures:load vide la base avant de charger les données de démonstrat
 
 Comptes de test (développement uniquement)
 Rôle	Email	Mot de passe
-Administrateur	admin@eventhub.com	Admin1234
-Client	client@eventhub.com	Client1234
+Administrateur	admin@eventhub.com	
+Client	client@eventhub.com	
 
 Les fixtures créent aussi 25 clients fictifs (mot de passe Client1234). Ces identifiants ne doivent jamais être utilisés en production.
 
