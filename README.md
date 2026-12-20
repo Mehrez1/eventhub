@@ -129,6 +129,7 @@ Le projet inclut une configuration Docker prête pour la production ([Dockerfile
 - `APP_SECRET=<clé-aléatoire-32-caractères>`
 - `DATABASE_URL=<url-mysql-ou-mariadb-production>`
 - `MAILER_DSN=<dsn-smtp-production>` (obligatoire : sans SMTP réel, aucun email de confirmation n'est envoyé et les nouveaux comptes ne peuvent pas se connecter)
+- `EMAIL_VERIFICATION=off` (démonstration uniquement) : confirme les comptes à l'inscription, car les services gratuits de Render bloquent l'envoi d'emails par SMTP (ports 25, 465 et 587). Laisser `on` (valeur par défaut) dès qu'un service d'emails fonctionne
 - `ADMIN_PASSWORD=<mot-de-passe-fort-10-caractères-minimum>` (création du compte `admin@eventhub.com` par `app:seed-demo` ; remplace aussi l'ancien mot de passe par défaut)
 - `CLIENT_PASSWORD=<mot-de-passe>` (facultatif : sinon le compte client de démonstration reçoit un mot de passe aléatoire)
 
