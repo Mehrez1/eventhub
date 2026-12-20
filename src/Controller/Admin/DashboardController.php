@@ -4,6 +4,8 @@ namespace App\Controller\Admin;
 
 use App\Repository\CategoryRepository;
 use App\Repository\EventRepository;
+use App\Enum\ReservationStatus;
+use App\Repository\ReservationRepository;
 use App\Repository\ReviewRepository;
 use App\Repository\SpeakerRepository;
 use App\Repository\UserRepository;
@@ -22,6 +24,7 @@ class DashboardController extends AbstractController
         CategoryRepository $categories,
         SpeakerRepository $speakers,
         ReviewRepository $reviews,
+        ReservationRepository $reservations,
     ): Response {
         $perMonth = $users->registrationsPerMonth();
 
@@ -67,7 +70,26 @@ class DashboardController extends AbstractController
             ->getQuery()
             ->getSingleScalarResult();
 
+        // Statistiques de réservations (requêtes paramétrées dans le repository)
+        $monthly = $reservations->monthlyStats();
+        $topEvents = $reservations->topEvents();
+        $soldByCategory = $reservations->soldByCategory();
+        $fill = $reservations->fillRates();
+
         return $this->render('admin/dashboard.html.twig', [
+            'totalReservations' => $reservations->countNotCancelled(),
+            'pendingReservations' => $reservations->countByStatus(ReservationStatus::PENDING),
+            'totalRevenue' => $reservations->sumConfirmedRevenue(),
+            'overallFillRate' => $fill['overall'],
+            'resMonthLabels' => $monthly['labels'],
+            'resMonthCounts' => $monthly['counts'],
+            'resMonthRevenue' => $monthly['revenue'],
+            'topEventLabels' => array_column($topEvents, 'title'),
+            'topEventValues' => array_map('intval', array_column($topEvents, 'sold')),
+            'soldCategoryLabels' => array_column($soldByCategory, 'name'),
+            'soldCategoryValues' => array_map('intval', array_column($soldByCategory, 'sold')),
+            'fillLabels' => array_column($fill['events'], 'title'),
+            'fillValues' => array_column($fill['events'], 'rate'),
             'totalUsers' => $users->countAll(),
             'activeUsers' => $users->countByActive(true),
             'inactiveUsers' => $users->countByActive(false),
