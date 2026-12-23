@@ -17,6 +17,9 @@
                     <span class="badge {{ user.active ? 'bg-success' : 'bg-danger' }}">
                         {{ user.active ? 'Actif' : 'Désactivé' }}
                     </span>
+                    <span class="badge {{ user.verified ? 'bg-info' : 'bg-secondary' }}">
+                        {{ user.verified ? 'Email confirmé' : 'Email non confirmé' }}
+                    </span>
                 </div>
                 <form method="post" action="{{ path('admin_user_toggle', {id: user.id}) }}">
                     <input type="hidden" name="_token" value="{{ csrf_token('toggle' ~ user.id) }}">
@@ -24,6 +27,12 @@
                         {{ user.active ? 'Désactiver le compte' : 'Activer le compte' }}
                     </button>
                 </form>
+                {% if not user.verified %}
+                    <form method="post" action="{{ path('admin_user_verify', {id: user.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('verify' ~ user.id) }}">
+                        <button type="submit" class="btn btn-sm btn-primary">Confirmer l'email</button>
+                    </form>
+                {% endif %}
             </div>
 
             <ul class="list-group list-group-flush">

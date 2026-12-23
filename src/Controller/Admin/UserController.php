@@ -61,6 +61,24 @@ class UserController extends AbstractController
         return $this->redirectToRoute('admin_user_show', ['id' => $user->getId()]);
     }
 
+    #[Route('/{id}/confirmer-email', name: 'admin_user_verify', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function verify(User $user, Request $request, EntityManagerInterface $em): Response
+    {
+        if (!$this->isCsrfTokenValid('verify' . $user->getId(), (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Token CSRF invalide.');
+        }
+
+        if ($user->isVerified()) {
+            $this->addFlash('success', 'Cet email était déjà confirmé.');
+        } else {
+            $user->setIsVerified(true);
+            $em->flush();
+            $this->addFlash('success', 'Email confirmé : le client peut maintenant se connecter.');
+        }
+
+        return $this->redirectToRoute('admin_user_show', ['id' => $user->getId()]);
+    }
+
     #[Route('/{id}/supprimer', name: 'admin_user_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function delete(User $user, Request $request, EntityManagerInterface $em): Response
     {
