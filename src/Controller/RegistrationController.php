@@ -114,11 +114,31 @@ class RegistrationController extends AbstractController
         return $this->render('registration/resend.html.twig');
     }
 
+    /**
+     * Confirmation par email obligatoire ?
+     *  - EMAIL_VERIFICATION=on  : toujours obligatoire
+     *  - EMAIL_VERIFICATION=off : jamais (démonstration)
+     *  - non défini : obligatoire seulement si un vrai service d'envoi est configuré.
+     *    Avec MAILER_DSN vide ou "null://null", aucun email ne peut partir : le compte est
+     *    confirmé directement, sinon l'utilisateur resterait bloqué.
+     */
     private function emailVerificationRequired(): bool
     {
-        $value = $_SERVER['EMAIL_VERIFICATION'] ?? $_ENV['EMAIL_VERIFICATION'] ?? getenv('EMAIL_VERIFICATION');
+        $setting = $this->env('EMAIL_VERIFICATION');
+        if ($setting !== null) {
+            return strtolower($setting) !== 'off';
+        }
 
-        return !is_string($value) || strtolower(trim($value)) !== 'off';
+        $dsn = $this->env('MAILER_DSN');
+
+        return $dsn !== null && !str_starts_with(strtolower($dsn), 'null:');
+    }
+
+    private function env(string $name): ?string
+    {
+        $value = $_SERVER[$name] ?? $_ENV[$name] ?? getenv($name);
+
+        return is_string($value) && trim($value) !== '' ? trim($value) : null;
     }
 
     private function sendVerificationEmail(User $user): bool
