@@ -75,14 +75,13 @@ class SeedDemoCommand extends Command
                 $admin->setPassword($this->hasher->hashPassword($admin, $adminPassword));
                 $this->em->persist($admin);
             }
+        } elseif ($adminPassword !== null && !$this->hasher->isPasswordValid($admin, $adminPassword)) {
+            $admin->setPassword($this->hasher->hashPassword($admin, $adminPassword))
+                ->setIsVerified(true)
+                ->setIsActive(true);
+            $output->writeln('Mot de passe administrateur synchronisé avec ADMIN_PASSWORD.');
         } elseif ($this->hasher->isPasswordValid($admin, self::LEGACY_ADMIN_PASSWORD)) {
-            // L'admin existe encore avec l'ancien mot de passe public : on le remplace.
-            if ($adminPassword !== null) {
-                $admin->setPassword($this->hasher->hashPassword($admin, $adminPassword));
-                $output->writeln('Mot de passe administrateur remplacé par la valeur de ADMIN_PASSWORD.');
-            } else {
-                $output->writeln('<error>ATTENTION : le compte admin utilise encore le mot de passe par défaut. Définissez ADMIN_PASSWORD.</error>');
-            }
+            $output->writeln('<error>ATTENTION : le compte admin utilise encore le mot de passe par défaut. Définissez ADMIN_PASSWORD.</error>');
         }
 
         // Le compte client sert d'auteur aux avis de démonstration. Sans CLIENT_PASSWORD,
@@ -101,8 +100,13 @@ class SeedDemoCommand extends Command
                 ->setIsActive(true);
             $client->setPassword($this->hasher->hashPassword($client, $clientPassword ?? bin2hex(random_bytes(16))));
             $this->em->persist($client);
+        } elseif ($clientPassword !== null && !$this->hasher->isPasswordValid($client, $clientPassword)) {
+            $client->setPassword($this->hasher->hashPassword($client, $clientPassword))
+                ->setIsVerified(true)
+                ->setIsActive(true);
+            $output->writeln('Mot de passe du compte client synchronisé avec CLIENT_PASSWORD.');
         } elseif ($this->hasher->isPasswordValid($client, self::LEGACY_CLIENT_PASSWORD)) {
-            $client->setPassword($this->hasher->hashPassword($client, $clientPassword ?? bin2hex(random_bytes(16))));
+            $client->setPassword($this->hasher->hashPassword($client, bin2hex(random_bytes(16))));
             $output->writeln('Mot de passe du compte client de démonstration remplacé.');
         }
 
