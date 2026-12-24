@@ -1,22 +1,59 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Reset your password{% endblock %}
+{% block title %}Mot de passe oublié{% endblock %}
 
 {% block body %}
-    {% for flash_error in app.flashes('reset_password_error') %}
-        <div class="alert alert-danger" role="alert">{{ flash_error }}</div>
-    {% endfor %}
-    <h1>Reset your password</h1>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-9">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="row g-0">
+                        <div class="col-md-5 d-none d-md-flex flex-column justify-content-between p-4 p-lg-5 hero-eventhub">
+                            <div>
+                                <span class="badge bg-white bg-opacity-10 text-eh-cyan rounded-pill px-3 py-2 mb-3">
+                                    <i class="bi bi-stars me-1"></i>EventHub
+                                </span>
+                                <h2 class="h3 fw-bold text-white mb-3">Réinitialisation sécurisée</h2>
+                                <p class="small text-white-50 mb-0">
+                                    Entrez votre adresse email et nous vous enverrons un lien pour choisir un nouveau mot de passe.
+                                </p>
+                            </div>
+                            <div class="small text-white-50">
+                                <i class="bi bi-key text-eh-cyan me-1"></i>Protection contre l'énumération de comptes
+                            </div>
+                        </div>
 
-    {{ form_start(requestForm) }}
-        {{ form_row(requestForm.email) }}
-        <div>
-            <small>
-                Enter your email address, and we will send you a
-                link to reset your password.
-            </small>
+                        <div class="col-md-7 p-4 p-lg-5">
+                            <div class="mb-4">
+                                <h1 class="h3 fw-bold mb-1">Mot de passe oublié</h1>
+                                <p class="text-muted small mb-0">Recevez un lien de réinitialisation par email</p>
+                            </div>
+
+                            {% for flash_error in app.flashes('reset_password_error') %}
+                                <div class="alert alert-danger" role="alert">{{ flash_error }}</div>
+                            {% endfor %}
+
+                            {{ form_start(requestForm) }}
+                                {{ form_row(requestForm.email) }}
+                                <p class="small text-muted mb-3">
+                                    Nous vous enverrons un lien sécurisé si un compte correspond à cette adresse.
+                                </p>
+                                <div class="d-grid mb-3">
+                                    <button class="btn btn-eh-primary btn-lg" type="submit">
+                                        <i class="bi bi-send me-2"></i>Envoyer le lien
+                                    </button>
+                                </div>
+                            {{ form_end(requestForm) }}
+
+                            <div class="small">
+                                <a href="{{ path('app_login') }}" class="text-decoration-none text-eh-primary fw-semibold">
+                                    <i class="bi bi-arrow-left me-1"></i>Retour à la connexion
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-
-        <button class="btn btn-primary">Send password reset email</button>
-    {{ form_end(requestForm) }}
+    </div>
 {% endblock %}

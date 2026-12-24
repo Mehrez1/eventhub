@@ -3,14 +3,56 @@
 {% block title %}Renvoyer l'email de confirmation{% endblock %}
 
 {% block body %}
-    <h1>Renvoyer l'email de confirmation</h1>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-9">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="row g-0">
+                        <div class="col-md-5 d-none d-md-flex flex-column justify-content-between p-4 p-lg-5 hero-eventhub">
+                            <div>
+                                <span class="badge bg-white bg-opacity-10 text-eh-cyan rounded-pill px-3 py-2 mb-3">
+                                    <i class="bi bi-stars me-1"></i>EventHub
+                                </span>
+                                <h2 class="h3 fw-bold text-white mb-3">Confirmation de compte</h2>
+                                <p class="small text-white-50 mb-0">
+                                    Saisissez votre adresse email pour recevoir un nouveau lien de validation sécurisé.
+                                </p>
+                            </div>
+                            <div class="small text-white-50">
+                                <i class="bi bi-shield-check text-eh-cyan me-1"></i>Lien signé à durée limitée
+                            </div>
+                        </div>
 
-    <form method="post">
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" required autofocus>
-        <input type="hidden" name="_token" value="{{ csrf_token('resend_verification') }}">
-        <button type="submit">Envoyer</button>
-    </form>
+                        <div class="col-md-7 p-4 p-lg-5">
+                            <div class="mb-4">
+                                <h1 class="h3 fw-bold mb-1">Renvoyer l'email de confirmation</h1>
+                                <p class="text-muted small mb-0">Recevez un nouveau lien d'activation par email</p>
+                            </div>
 
-    <a href="{{ path('app_login') }}">Retour à la connexion</a>
+                            <form method="post">
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Adresse email</label>
+                                    <input type="email" id="email" name="email" class="form-control" placeholder="vous@exemple.com" required autofocus>
+                                </div>
+
+                                <input type="hidden" name="_token" value="{{ csrf_token('resend_verification') }}">
+
+                                <div class="d-grid mb-3">
+                                    <button type="submit" class="btn btn-eh-primary btn-lg">
+                                        <i class="bi bi-envelope-paper me-2"></i>Envoyer
+                                    </button>
+                                </div>
+                            </form>
+
+                            <div class="small">
+                                <a href="{{ path('app_login') }}" class="text-decoration-none text-eh-primary fw-semibold">
+                                    <i class="bi bi-arrow-left me-1"></i>Retour à la connexion
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 {% endblock %}
